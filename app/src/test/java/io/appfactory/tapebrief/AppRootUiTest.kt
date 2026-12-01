@@ -97,7 +97,8 @@ class AppRootUiTest {
         waitForText("Generate Brief")
         composeRule.onNodeWithText("Generate Brief").performClick()
 
-        waitForText("Executive summary")
+        waitForText("Regenerate")
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Executive summary"))
         composeRule.onNodeWithText("Executive summary").assertIsDisplayed()
         composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Action items"))
         composeRule.onNodeWithText("Action items").assertIsDisplayed()

@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.domain.model.ActionItem
 import io.appfactory.tapebrief.domain.model.Flashcard
@@ -139,7 +141,7 @@ private fun BriefHeaderControls(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Button(
@@ -149,13 +151,21 @@ private fun BriefHeaderControls(
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (brief == null) "Generate Brief" else "Regenerate")
+            Text(
+                text = if (brief == null) "Generate Brief" else "Regenerate",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         brief?.let {
             Text(
                 text = it.engineLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
             )
         }
     }
