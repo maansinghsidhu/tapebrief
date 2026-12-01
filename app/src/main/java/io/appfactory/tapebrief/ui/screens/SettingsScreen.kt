@@ -38,10 +38,12 @@ import io.appfactory.tapebrief.domain.stt.RamTierAdvisor
 import io.appfactory.tapebrief.domain.stt.SpeechModelSpec
 import io.appfactory.tapebrief.platform.AccountState
 import io.appfactory.tapebrief.platform.AppTier
+import io.appfactory.tapebrief.ui.StudioPolicyDocument
 import io.appfactory.tapebrief.ui.components.StudioHairlineDivider
 import io.appfactory.tapebrief.ui.theme.StudioMonoText
 import io.appfactory.tapebrief.ui.viewmodels.ModelAction
 import io.appfactory.tapebrief.ui.viewmodels.SettingsUiState
+import io.appfactory.tapebrief.ui.viewmodels.StudioPreferencePatch
 
 @Composable
 fun SettingsScreen(
@@ -49,15 +51,7 @@ fun SettingsScreen(
     onOpenAuth: () -> Unit,
     onOpenSubscription: () -> Unit,
     onSetPreviewTier: (AppTier) -> Unit,
-    onUpdatePreference: (
-        themeMode: StudioThemeMode?,
-        dynamicColor: Boolean?,
-        skipSilence: Boolean?,
-        overnightQueue: Boolean?,
-        autoTranscribe: Boolean?,
-        hapticsEnabled: Boolean?,
-        defaultKind: TapeKind?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onModelAction: (SpeechModelSpec, ModelAction) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
@@ -132,15 +126,7 @@ private fun SettingsScrollableColumn(
     onOpenAuth: () -> Unit,
     onOpenSubscription: () -> Unit,
     onSetPreviewTier: (AppTier) -> Unit,
-    onUpdatePreference: (
-        StudioThemeMode?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        TapeKind?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onModelAction: (SpeechModelSpec, ModelAction) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
@@ -402,15 +388,7 @@ private fun ModelSpecActionsRow(
 @Composable
 private fun StudioPreferencesSection(
     state: SettingsUiState,
-    onUpdatePreference: (
-        StudioThemeMode?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        TapeKind?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
 ) {
@@ -436,15 +414,7 @@ private fun StudioPreferencesSection(
 @Composable
 private fun ThemeAndCategoryPreferences(
     state: SettingsUiState,
-    onUpdatePreference: (
-        StudioThemeMode?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        TapeKind?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -453,7 +423,7 @@ private fun ThemeAndCategoryPreferences(
         StudioThemeMode.entries.forEach { mode ->
             FilterChip(
                 selected = state.preferences.themeMode == mode,
-                onClick = { onUpdatePreference(mode, null, null, null, null, null, null) },
+                onClick = { onUpdatePreference(StudioPreferencePatch(themeMode = mode)) },
                 label = { Text(mode.label, maxLines = 1) },
             )
         }
@@ -462,7 +432,7 @@ private fun ThemeAndCategoryPreferences(
         title = "Material You dynamic colors",
         subtitle = "Off by default to preserve Analog Tape Obsidian + Vermilion identity",
         checked = state.preferences.dynamicColor,
-        onCheckedChange = { onUpdatePreference(null, it, null, null, null, null, null) },
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(dynamicColor = it)) },
     )
     StudioHairlineDivider()
     Text("Default recording category", style = MaterialTheme.typography.bodyLarge)
@@ -473,7 +443,7 @@ private fun ThemeAndCategoryPreferences(
         TapeKind.entries.forEach { kind ->
             FilterChip(
                 selected = state.preferences.defaultKind == kind,
-                onClick = { onUpdatePreference(null, null, null, null, null, null, kind) },
+                onClick = { onUpdatePreference(StudioPreferencePatch(defaultKind = kind)) },
                 label = { Text(kind.label, maxLines = 1) },
             )
         }
@@ -483,15 +453,7 @@ private fun ThemeAndCategoryPreferences(
 @Composable
 private fun PlaybackAndQueuePreferences(
     state: SettingsUiState,
-    onUpdatePreference: (
-        StudioThemeMode?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        Boolean?,
-        TapeKind?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
 ) {
@@ -499,7 +461,7 @@ private fun PlaybackAndQueuePreferences(
         title = "Auto-transcribe finished recordings",
         subtitle = "Runs offline speech recognition immediately after Stop & Save",
         checked = state.preferences.autoTranscribe,
-        onCheckedChange = { onUpdatePreference(null, null, null, null, it, null, null) },
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(autoTranscribe = it)) },
     )
     StudioHairlineDivider()
     ToggleSettingRow(
@@ -507,7 +469,7 @@ private fun PlaybackAndQueuePreferences(
         subtitle = "Defers transcription until device is charging & idle (${state.queuedCount} queued)",
         checked = state.preferences.overnightQueue,
         enabled = state.tier == AppTier.PRO,
-        onCheckedChange = { onUpdatePreference(null, null, null, it, null, null, null) },
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(overnightQueue = it)) },
     )
     if (state.queuedCount > 0) {
         OutlinedButton(
@@ -522,14 +484,14 @@ private fun PlaybackAndQueuePreferences(
         title = "Skip silence by default",
         subtitle = "Jumps over pauses longer than 1.2 s during playback",
         checked = state.preferences.skipSilence,
-        onCheckedChange = { onUpdatePreference(null, null, it, null, null, null, null) },
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(skipSilence = it)) },
     )
     StudioHairlineDivider()
     ToggleSettingRow(
         title = "Tactile waveform & bookmark haptics",
         subtitle = "Bookmark detent ticks and REC transport confirmation",
         checked = state.preferences.hapticsEnabled,
-        onCheckedChange = { onUpdatePreference(null, null, null, null, null, it, null) },
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(hapticsEnabled = it)) },
     )
     StudioHairlineDivider()
     OutlinedButton(

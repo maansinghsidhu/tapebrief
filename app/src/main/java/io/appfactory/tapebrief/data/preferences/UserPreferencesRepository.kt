@@ -84,14 +84,9 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setDefaultKind(kind: TapeKind) = context.userPrefs.edit { it[defaultKindKey] = kind.name }
 
-    suspend fun setLastSync(syncedAtMs: Long, summary: String) = context.userPrefs.edit {
-        it[lastSyncedAtKey] = syncedAtMs
-        it[lastSyncSummaryKey] = summary
-    }
-
-    suspend fun clearSyncMetadata() = context.userPrefs.edit {
-        it.remove(lastSyncedAtKey)
-        it.remove(lastSyncSummaryKey)
+    suspend fun setSyncStatus(syncedAtMs: Long, summary: String?) = context.userPrefs.edit {
+        if (syncedAtMs <= 0L) it.remove(lastSyncedAtKey) else it[lastSyncedAtKey] = syncedAtMs
+        if (summary.isNullOrBlank()) it.remove(lastSyncSummaryKey) else it[lastSyncSummaryKey] = summary
     }
 
     suspend fun setActiveModel(id: String?) = context.userPrefs.edit {

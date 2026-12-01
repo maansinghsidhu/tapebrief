@@ -14,12 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.platform.DistributionInfo
-
-enum class StudioPolicyDocument {
-    PRIVACY,
-    TERMS,
-    LICENSES,
-}
+import io.appfactory.tapebrief.ui.StudioPolicyDocument
 
 @Composable
 fun PolicyDocumentDialog(document: StudioPolicyDocument, onDismiss: () -> Unit) {

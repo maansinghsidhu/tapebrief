@@ -38,6 +38,16 @@ enum class ModelAction {
     DELETE,
 }
 
+data class StudioPreferencePatch(
+    val themeMode: StudioThemeMode? = null,
+    val dynamicColor: Boolean? = null,
+    val skipSilence: Boolean? = null,
+    val overnightQueue: Boolean? = null,
+    val autoTranscribe: Boolean? = null,
+    val hapticsEnabled: Boolean? = null,
+    val defaultKind: TapeKind? = null,
+)
+
 data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
@@ -156,24 +166,16 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun updatePreference(
-        themeMode: StudioThemeMode? = null,
-        dynamicColor: Boolean? = null,
-        skipSilence: Boolean? = null,
-        overnightQueue: Boolean? = null,
-        autoTranscribe: Boolean? = null,
-        hapticsEnabled: Boolean? = null,
-        defaultKind: TapeKind? = null,
-    ) {
+    fun updatePreference(patch: StudioPreferencePatch) {
         viewModelScope.launch {
             val prefs = container.preferencesRepository
-            themeMode?.let { prefs.setThemeMode(it) }
-            dynamicColor?.let { prefs.setDynamicColor(it) }
-            skipSilence?.let { prefs.setSkipSilence(it) }
-            overnightQueue?.let { prefs.setOvernightQueue(it) }
-            autoTranscribe?.let { prefs.setAutoTranscribe(it) }
-            hapticsEnabled?.let { prefs.setHapticsEnabled(it) }
-            defaultKind?.let { prefs.setDefaultKind(it) }
+            patch.themeMode?.let { prefs.setThemeMode(it) }
+            patch.dynamicColor?.let { prefs.setDynamicColor(it) }
+            patch.skipSilence?.let { prefs.setSkipSilence(it) }
+            patch.overnightQueue?.let { prefs.setOvernightQueue(it) }
+            patch.autoTranscribe?.let { prefs.setAutoTranscribe(it) }
+            patch.hapticsEnabled?.let { prefs.setHapticsEnabled(it) }
+            patch.defaultKind?.let { prefs.setDefaultKind(it) }
         }
     }
 
@@ -265,7 +267,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun signOut() {
         viewModelScope.launch {
             container.accountAuthRepository.signOut()
-            container.preferencesRepository.clearSyncMetadata()
+            container.preferencesRepository.setSyncStatus(0L, null)
             message.value = "Signed out. Local recordings remain on this device."
         }
     }
@@ -293,7 +295,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     }
             result
                 .onSuccess { outcome ->
-                    container.preferencesRepository.setLastSync(outcome.syncedAtMs, outcome.summary)
+                    container.preferencesRepository.setSyncStatus(outcome.syncedAtMs, outcome.summary)
                     message.value = outcome.summary
                 }.onFailure { err ->
                     message.value = err.message ?: "Cloud sync could not complete right now."
@@ -459,7 +461,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             }
         result
             .onSuccess {
-                container.preferencesRepository.clearSyncMetadata()
+                container.preferencesRepository.setSyncStatus(0L, null)
                 authStatus.value =
                     authStatus.value.copy(
                         isAuthBusy = false,

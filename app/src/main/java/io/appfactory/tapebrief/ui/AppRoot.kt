@@ -56,7 +56,6 @@ import io.appfactory.tapebrief.ui.screens.LiveRecorderScreen
 import io.appfactory.tapebrief.ui.screens.PolicyDocumentDialog
 import io.appfactory.tapebrief.ui.screens.SettingsScreen
 import io.appfactory.tapebrief.ui.screens.StartRecordingSheet
-import io.appfactory.tapebrief.ui.screens.StudioPolicyDocument
 import io.appfactory.tapebrief.ui.screens.SubscriptionScreen
 import io.appfactory.tapebrief.ui.screens.TapeDetailScreen
 import io.appfactory.tapebrief.ui.screens.VoiceVaultScreen
@@ -82,6 +81,12 @@ enum class SettingsSubRoute {
     NONE,
     AUTH,
     SUBSCRIPTION,
+}
+
+enum class StudioPolicyDocument {
+    PRIVACY,
+    TERMS,
+    LICENSES,
 }
 
 sealed interface LaunchCommand {
@@ -114,6 +119,36 @@ fun AppRoot(
     val vaultState by vaultVm.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
 
+    AppRootContainer(
+        launchCommand = launchCommand,
+        onConsumeLaunchCommand = onConsumeLaunchCommand,
+        deckState = deckState,
+        detailState = detailState,
+        vaultState = vaultState,
+        settingsState = settingsState,
+        deckVm = deckVm,
+        detailVm = detailVm,
+        vaultVm = vaultVm,
+        settingsVm = settingsVm,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun AppRootContainer(
+    launchCommand: LaunchCommand?,
+    onConsumeLaunchCommand: () -> Unit,
+    deckState: DeckUiState,
+    detailState: TapeDetailUiState,
+    vaultState: VaultUiState,
+    settingsState: SettingsUiState,
+    deckVm: StudioDeckViewModel,
+    detailVm: TapeDetailViewModel,
+    vaultVm: VoiceVaultViewModel,
+    settingsVm: SettingsViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
     var destination by rememberSaveable { mutableStateOf(StudioDestination.DECK) }
     var settingsSubRoute by rememberSaveable { mutableStateOf(SettingsSubRoute.NONE) }
     var selectedTapeId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -122,9 +157,7 @@ fun AppRoot(
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(selectedTapeId) {
-        selectedTapeId?.let { id ->
-            if (detailState.tape?.id != id) detailVm.openTape(id)
-        }
+        selectedTapeId?.let { id -> if (detailState.tape?.id != id) detailVm.openTape(id) }
     }
 
     val launchers =
@@ -165,16 +198,8 @@ fun AppRoot(
 
     TapeBriefTheme(deckState.preferences.themeMode, deckState.preferences.dynamicColor) {
         AppRootBody(
-            destination = destination,
-            settingsSubRoute = settingsSubRoute,
-            selectedTapeId = selectedTapeId,
-            showRecordSheet = showRecordSheet,
-            snackbarHostState = snackbarHostState,
-            deckState = deckState,
-            detailState = detailState,
-            vaultState = vaultState,
-            settingsState = settingsState,
-            launchers = launchers,
+            destination, settingsSubRoute, selectedTapeId, showRecordSheet, snackbarHostState,
+            deckState, detailState, vaultState, settingsState, launchers,
             onDestinationChange = { dest ->
                 destination = dest
                 if (dest != StudioDestination.SETTINGS) settingsSubRoute = SettingsSubRoute.NONE
@@ -184,18 +209,10 @@ fun AppRoot(
             onSelectedTapeChange = { selectedTapeId = it },
             onShowRecordSheetChange = { showRecordSheet = it },
             onOpenPolicyDocument = { activePolicyDocument = it },
-            deckVm = deckVm,
-            detailVm = detailVm,
-            vaultVm = vaultVm,
-            settingsVm = settingsVm,
-            modifier = modifier,
+            deckVm = deckVm, detailVm = detailVm, vaultVm = vaultVm, settingsVm = settingsVm, modifier = modifier,
         )
-
         activePolicyDocument?.let { doc ->
-            PolicyDocumentDialog(
-                document = doc,
-                onDismiss = { activePolicyDocument = null },
-            )
+            PolicyDocumentDialog(document = doc, onDismiss = { activePolicyDocument = null })
         }
     }
 }
