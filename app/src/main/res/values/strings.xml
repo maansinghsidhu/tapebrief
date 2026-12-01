@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TapeBrief</string>
+    <string name="notif_channel_recorder">Tape Recorder</string>
+    <string name="notif_channel_recorder_desc">Crash-safe ongoing recording controls and live timer</string>
+    <string name="notif_channel_work">Offline Processing</string>
+    <string name="notif_channel_work_desc">On-device transcription and speech model downloads</string>
+    <string name="notif_status_recording">REC · flushing every 5 s</string>
+    <string name="notif_status_bench">BENCH · synthetic signal</string>
+    <string name="notif_status_paused">Paused</string>
+    <string name="action_add_bookmark">+ Bookmark</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_stop_save">Stop &amp; save</string>
+    <string name="tile_instant_memo">Instant Private Memo</string>
+    <string name="tile_tap_to_record">1-tap local REC</string>
+    <string name="tile_recording_live">Recording active</string>
+    <string name="shortcut_memo_short">New memo</string>
+    <string name="shortcut_memo_long">New private memo</string>
+    <string name="shortcut_vault_short">Voice Vault</string>
+    <string name="shortcut_vault_long">Ask the Voice Vault</string>
+    <string name="widget_description">Recent tapes, pending brief actions, and instant private REC.</string>
+</resources>

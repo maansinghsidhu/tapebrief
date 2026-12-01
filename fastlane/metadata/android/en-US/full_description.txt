@@ -1,0 +1,31 @@
+TapeBrief is a crash-safe offline voice to text studio and private AI voice notes recorder built for lectures, meetings, and quiet late-night memos.
+Designed as a whisper voice recorder alternative and lecture transcriber offline, TapeBrief turns long recordings into searchable transcripts and an offline meeting summarizer without cloud uploads, accounts, or subscriptions.
+
+Unlike cloud transcription apps that lock you behind monthly minute caps or lose audio when your phone reboots, TapeBrief records reliably in the background and keeps every word on your device.
+
+CORE FEATURES (FREE & UNLIMITED)
+• Crash-Safe Foreground Recorder: Flushes audio to disk every 5 seconds so a two-hour lecture or interview is never lost if your battery dies or the OS kills background tasks.
+• Live Waveform & Bookmarks: Watch an acoustic waveform scroll in real time and drop timestamped bookmarks mid-recording to mark key moments.
+• Tap-to-Seek & Silence Skipping: Tap any line in the transcript to jump straight to that moment in the audio, and breeze through pauses with silence-skipping playback.
+• 100% On-Device Transcription: Powered by Vosk (Kaldi) offline speech models via a RAM-tiered Model Hub with resumable downloads, plus an optional whisper.cpp module. The network is only used when you choose to download a model.
+• Instant Full-Text Search: Search across every recorded tape and jump straight to matching timestamps.
+• Open Exports: Export transcripts and audio in one tap as Markdown (.md), Subtitles (.srt), plain text (.txt), or WAV audio (.wav).
+• Demo Lecture & Meeting Bench: Load built-in sample recordings in one tap on first launch to test playback, transcript sync, and briefs immediately.
+
+NATIVE ANDROID EXTRAS
+• Quick Settings Tile ("Instant Private Memo"): Start a crash-safe private recording directly from your notification shade or lockscreen.
+• Ongoing Notification Actions: Drop a +Bookmark or Pause/Resume while recording without unlocking or switching apps.
+• Glance Home Screen Widget: Keep recent briefs and pending action items on your home screen.
+• Tactile Darkroom Studio UI: OLED-dark charcoal palette with high-contrast typography, tabular timecodes, adaptive tablet layout, and optional Material You wallpaper colors.
+
+PRO STUDIO FEATURES (FREE PREVIEW TOGGLE IN SETTINGS)
+Billing is not live yet—flip the Pro Preview toggle in Settings to test every Pro capability for free today:
+• On-Device AI Briefs: Distill transcripts into structured executive summaries, lecture chapters, key-definition flashcards, and action items with due dates and 1-tap .ics calendar export.
+• Local Semantic Voice Vault Q&A: Ask questions across all your past recordings and get answers grounded in clickable [MM:SS] audio timestamp citations.
+• Overnight Batch Transcription: Queue long recordings for charging-only overnight transcription.
+
+PRIVACY & OPEN SOURCE PROMISE
+• No ads, no trackers, no analytics, and no account or sign-up wall.
+• Audio capture and transcription stay 100% offline on your device.
+• The FOSS flavor contains zero Google services or proprietary SDKs.
+• Open source under the Apache-2.0 license.

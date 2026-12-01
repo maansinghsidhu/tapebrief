@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Maani Apps",
+        "supportEmail": "maanindersinghsidhu@gmail.com",
+        "authorizedRedirectUris": [
+          "https://maani-apps.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}

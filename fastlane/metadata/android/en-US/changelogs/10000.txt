@@ -1,0 +1,6 @@
+TapeBrief v1.0.0:
+• Crash-safe foreground recorder (5s audio flush), live waveform & bookmarks
+• On-device Vosk (Kaldi) transcription via RAM-tiered Model Hub + optional whisper.cpp module
+• Silence-skipping playback, tap-to-seek, FTS search, MD/SRT/TXT/WAV export
+• Quick Settings tile "Instant Private Memo", +Bookmark/Pause notification, Glance widget & demo bench
+• Free Pro Preview in Settings: local AI briefs (.ics, chapters, flashcards), Voice Vault Q&A & overnight batching

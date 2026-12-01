@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_memo"
+        android:shortcutId="new_private_memo"
+        android:shortcutLongLabel="@string/shortcut_memo_long"
+        android:shortcutShortLabel="@string/shortcut_memo_short">
+        <intent
+            android:action="io.appfactory.tapebrief.action.START_MEMO"
+            android:targetClass="io.appfactory.tapebrief.MainActivity"
+            android:targetPackage="io.appfactory.tapebrief" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_vault"
+        android:shortcutId="ask_voice_vault"
+        android:shortcutLongLabel="@string/shortcut_vault_long"
+        android:shortcutShortLabel="@string/shortcut_vault_short">
+        <intent
+            android:action="io.appfactory.tapebrief.action.ASK_VAULT"
+            android:targetClass="io.appfactory.tapebrief.MainActivity"
+            android:targetPackage="io.appfactory.tapebrief" />
+    </shortcut>
+</shortcuts>

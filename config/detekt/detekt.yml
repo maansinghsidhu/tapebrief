@@ -1,0 +1,29 @@
+build:
+  maxIssues: 0
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    maxLineLength: 120
+  # Guard-clause early returns in deterministic NLP, due-date and transcript parsers keep nesting shallow
+  ReturnCount:
+    max: 4
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview"]
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  TopLevelPropertyNaming:
+    constantPattern: "[A-Z][A-Za-z0-9_]*"
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ["Composable"]
+  LongMethod:
+    threshold: 80
+  TooManyFunctions:
+    thresholdInFiles: 20
+    # Room DAO interfaces group cohesive table/FTS queries in a single contract
+    ignoreAnnotated: ["Dao"]
