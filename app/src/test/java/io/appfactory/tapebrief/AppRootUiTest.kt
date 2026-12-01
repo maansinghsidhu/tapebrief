@@ -128,8 +128,19 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Material You dynamic colors").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Studio Daylight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Distribution:", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(5_000L)
+        waitForNoText("Brief generated", "Pro Preview enabled", "Demo lecture")
         composeRule.onNodeWithText("Developer / Preview").performScrollTo().performClick()
+        waitForText("Pro Studio Preview")
         composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()
+    }
+
+    private fun waitForNoText(vararg substrings: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            substrings.all { text ->
+                composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isEmpty()
+            }
+        }
     }
 
     private fun waitForText(text: String, substring: Boolean = false) {
