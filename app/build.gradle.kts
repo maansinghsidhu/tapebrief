@@ -1,6 +1,6 @@
 import com.diffplug.spotless.LineEnding
-import java.util.Properties
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
