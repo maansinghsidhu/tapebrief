@@ -135,35 +135,33 @@ class PlatformAccountAuthRepository(
         }
     }
 
-    override suspend fun signInWithEmail(
-        email: String,
-        password: String,
-    ): Result<AccountState.SignedIn> = authMutex.withLock {
-        val cleanEmail = email.trim()
-        val validationError = validateEmailPasswordInput(cleanEmail, password, requireStrongPassword = false)
-        when {
-            validationError != null -> Result.failure(validationError)
-            !isFirebaseConfigured -> {
-                val preview =
-                    AccountState.SignedIn(
-                        uid = "preview-${cleanEmail.hashCode().toUInt()}",
-                        displayName = cleanEmail.substringBefore('@').ifBlank { "Studio Member" },
-                        email = cleanEmail,
-                        provider = "Cloud Sync Preview",
-                        isPreviewSession = true,
-                        hasPasswordProvider = true,
-                    )
-                activatePreviewSession(preview)
-                Result.success(preview)
+    override suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> =
+        authMutex.withLock {
+            val cleanEmail = email.trim()
+            val validationError = validateEmailPasswordInput(cleanEmail, password, requireStrongPassword = false)
+            when {
+                validationError != null -> Result.failure(validationError)
+                !isFirebaseConfigured -> {
+                    val preview =
+                        AccountState.SignedIn(
+                            uid = "preview-${cleanEmail.hashCode().toUInt()}",
+                            displayName = cleanEmail.substringBefore('@').ifBlank { "Studio Member" },
+                            email = cleanEmail,
+                            provider = "Cloud Sync Preview",
+                            isPreviewSession = true,
+                            hasPasswordProvider = true,
+                        )
+                    activatePreviewSession(preview)
+                    Result.success(preview)
+                }
+                else ->
+                    runCatching {
+                        val res = tenantAuth().signInWithEmailAndPassword(cleanEmail, password).await()
+                        val user = checkNotNull(res.user) { "Missing authenticated user." }
+                        activateLiveSession(user.toSignedInState())
+                    }.recoverCatching { throw PlayAuthErrorMapper.map(it) }
             }
-            else ->
-                runCatching {
-                    val res = tenantAuth().signInWithEmailAndPassword(cleanEmail, password).await()
-                    val user = checkNotNull(res.user) { "Missing authenticated user." }
-                    activateLiveSession(user.toSignedInState())
-                }.recoverCatching { throw PlayAuthErrorMapper.map(it) }
         }
-    }
 
     override suspend fun signUpWithEmail(
         displayName: String,
@@ -274,22 +272,22 @@ class PlatformAccountAuthRepository(
 
     override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): Result<Unit> =
         authMutex.withLock {
-        val current = _accountState.value as? AccountState.SignedIn
-        if (!isFirebaseConfigured || current?.isPreviewSession == true) {
-            val uid = current?.uid ?: "preview-studio-user"
-            onDeleteCloudData(uid).fold(
-                onSuccess = {
-                    clearStoredPreview()
-                    lastReauthenticatedAtMs = 0L
-                    _accountState.value = AccountState.SignedOut
-                    Result.success(Unit)
-                },
-                onFailure = { Result.failure(it) },
-            )
-        } else {
-            executeLiveAccountDeletion(onDeleteCloudData)
+            val current = _accountState.value as? AccountState.SignedIn
+            if (!isFirebaseConfigured || current?.isPreviewSession == true) {
+                val uid = current?.uid ?: "preview-studio-user"
+                onDeleteCloudData(uid).fold(
+                    onSuccess = {
+                        clearStoredPreview()
+                        lastReauthenticatedAtMs = 0L
+                        _accountState.value = AccountState.SignedOut
+                        Result.success(Unit)
+                    },
+                    onFailure = { Result.failure(it) },
+                )
+            } else {
+                executeLiveAccountDeletion(onDeleteCloudData)
+            }
         }
-    }
 
     override suspend fun signOut(): Unit = authMutex.withLock {
         if (!isRobolectric && runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)) {

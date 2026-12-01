@@ -93,11 +93,10 @@ class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepos
         }
     }
 
-    override suspend fun restoreStudioBackup(accountState: AccountState): Result<String?> =
-        withContext(Dispatchers.IO) {
+    override suspend fun restoreStudioBackup(state: AccountState): Result<String?> = withContext(Dispatchers.IO) {
         runCatching {
             val signedIn =
-                accountState as? AccountState.SignedIn
+                state as? AccountState.SignedIn
                     ?: error("Sign in to restore from cloud backup.")
             if (hasLiveFirebase() && !signedIn.isPreviewSession) {
                 val snap =
