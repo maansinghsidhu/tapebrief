@@ -174,6 +174,7 @@ class AuthAndSubscriptionFlowTest {
                 viewModel.uiState.value.message?.contains("No active Play purchase found") == true
             }
             viewModel.consumeMessage()
+            waitUntil { viewModel.uiState.value.message == null }
 
             viewModel.syncNow()
             waitUntil {
@@ -183,6 +184,7 @@ class AuthAndSubscriptionFlowTest {
                 assertTrue(viewModel.uiState.value.message?.contains("FOSS") == true)
             }
             viewModel.consumeMessage()
+            waitUntil { viewModel.uiState.value.message == null }
 
             viewModel.exportLocalBackup()
             waitUntil {
@@ -191,11 +193,13 @@ class AuthAndSubscriptionFlowTest {
             val exportDir = container.tapeFiles.exportDir(context.cacheDir)
             assertTrue(exportDir.listFiles().orEmpty().isNotEmpty())
             viewModel.consumeMessage()
+            waitUntil { viewModel.uiState.value.message == null }
 
             viewModel.clearTemporaryCache()
             waitUntil { viewModel.uiState.value.message?.startsWith("Cleared ") == true }
             assertTrue(exportDir.listFiles().orEmpty().isEmpty())
             viewModel.consumeMessage()
+            waitUntil { viewModel.uiState.value.message == null }
 
             viewModel.clearTemporaryCache()
             waitUntil { viewModel.uiState.value.message == "Export cache is already clean." }

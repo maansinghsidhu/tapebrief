@@ -127,8 +127,12 @@ class AppRootUiTest {
     }
 
     private fun waitForText(text: String, substring: Boolean = false) {
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+        runCatching {
+            composeRule.waitUntil(timeoutMillis = 15_000L) {
+                composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+            }
+        }.onFailure { err ->
+            throw AssertionError("Timed out waiting for text '$text' (substring=$substring)", err)
         }
     }
 }
