@@ -125,6 +125,7 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Studio Settings").assertIsDisplayed()
         composeRule.onNodeWithText("Plan & Studio Tier").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Offline Speech Model Hub").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Material You dynamic colors").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Studio Daylight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Distribution:", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Developer / Preview").performScrollTo().performClick()
