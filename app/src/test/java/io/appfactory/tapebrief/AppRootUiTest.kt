@@ -118,10 +118,12 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Settings").performClick()
         waitForText("Studio Settings")
         composeRule.onNodeWithText("Studio Settings").assertIsDisplayed()
-        composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Plan & Studio Tier").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Offline Speech Model Hub").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Studio Daylight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Distribution:", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Developer / Preview").performScrollTo().performClick()
+        composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()
     }
 
     private fun waitForText(text: String, substring: Boolean = false) {

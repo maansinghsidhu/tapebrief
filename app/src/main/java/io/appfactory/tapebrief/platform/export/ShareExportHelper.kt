@@ -14,8 +14,9 @@ import io.appfactory.tapebrief.domain.model.TapeTranscript
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
-/** Writes transcript/ICS/WAV exports to cache/exports and opens Android's share sheet via FileProvider. */
+/** Writes transcript/ICS/WAV/backup exports to cache/exports and opens Android's share sheet via FileProvider. */
 object ShareExportHelper {
     fun shareTranscript(
         context: Context,
@@ -55,6 +56,37 @@ object ShareExportHelper {
         target.writeText(rendered, Charsets.UTF_8)
         launchShareIntent(context, target, "text/calendar", "$tapeTitle action items")
         target
+    }
+
+    fun shareStudioBackupJson(
+        context: Context,
+        tapeFiles: TapeFiles,
+        backupJson: String,
+    ): Result<File> = runCatching {
+        val exportDir = tapeFiles.exportDir(context.cacheDir)
+        val stamp =
+            Instant
+                .ofEpochMilli(System.currentTimeMillis())
+                .atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
+        val target = File(exportDir, "tapebrief-backup-$stamp.json")
+        target.writeText(backupJson, Charsets.UTF_8)
+        launchShareIntent(context, target, "application/json", "TapeBrief Studio Backup")
+        target
+    }
+
+    fun clearTemporaryCache(context: Context, tapeFiles: TapeFiles): Int {
+        var deleted = 0
+        val exportDir = tapeFiles.exportDir(context.cacheDir)
+        exportDir.listFiles()?.forEach { f ->
+            if (f.deleteRecursively()) deleted++
+        }
+        context.cacheDir
+            .listFiles { f -> f.name.startsWith("import_") }
+            ?.forEach { f ->
+                if (f.delete()) deleted++
+            }
+        return deleted
     }
 
     private fun launchShareIntent(context: Context, file: File, mimeType: String, subject: String) {

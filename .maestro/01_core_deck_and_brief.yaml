@@ -1,0 +1,27 @@
+appId: io.appfactory.tapebrief
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "TapeBrief"
+    timeout: 10000
+- assertVisible: "TapeBrief"
+- assertVisible: "Nothing listens unless you press REC."
+- tapOn: "Load demo lecture & meeting"
+- extendedWaitUntil:
+    visible: ".*ECON 101.*"
+    timeout: 10000
+- assertVisible: ".*ECON 101.*"
+- tapOn: "Brief.*"
+- extendedWaitUntil:
+    visible: "Enable Pro Preview (Free)"
+    timeout: 5000
+- tapOn: "Enable Pro Preview (Free)"
+- extendedWaitUntil:
+    visible: "Generate Brief"
+    timeout: 5000
+- tapOn: "Generate Brief"
+- extendedWaitUntil:
+    visible: "Executive summary"
+    timeout: 10000
+- assertVisible: "Executive summary"

@@ -1,7 +1,8 @@
-TapeBrief is a crash-safe offline voice to text studio and private AI voice notes recorder built for lectures, meetings, and quiet late-night memos.
-Designed as a whisper voice recorder alternative and lecture transcriber offline, TapeBrief turns long recordings into searchable transcripts and an offline meeting summarizer without cloud uploads, accounts, or subscriptions.
+TapeBrief is a crash-safe offline voice-to-text studio and private AI voice notes recorder built for lectures, meetings, interviews, and quiet late-night memos.
 
-Unlike cloud transcription apps that lock you behind monthly minute caps or lose audio when your phone reboots, TapeBrief records reliably in the background and keeps every word on your device.
+Designed as an advanced offline voice recorder and lecture transcriber, TapeBrief turns long recordings into searchable transcripts and intelligent summaries without cloud uploads, accounts, or mandatory sign-ups.
+
+Unlike cloud transcription apps that lock you behind monthly minute caps or lose audio when your phone reboots, TapeBrief records reliably in the background and keeps every word secure on your device.
 
 CORE FEATURES (FREE & UNLIMITED)
 • Crash-Safe Foreground Recorder: Flushes audio to disk every 5 seconds so a two-hour lecture or interview is never lost if your battery dies or the OS kills background tasks.
@@ -18,11 +19,11 @@ NATIVE ANDROID EXTRAS
 • Glance Home Screen Widget: Keep recent briefs and pending action items on your home screen.
 • Tactile Darkroom Studio UI: OLED-dark charcoal palette with high-contrast typography, tabular timecodes, adaptive tablet layout, and optional Material You wallpaper colors.
 
-PRO STUDIO FEATURES (FREE PREVIEW TOGGLE IN SETTINGS)
-Billing is not live yet—flip the Pro Preview toggle in Settings to test every Pro capability for free today:
+PRO STUDIO FEATURES
 • On-Device AI Briefs: Distill transcripts into structured executive summaries, lecture chapters, key-definition flashcards, and action items with due dates and 1-tap .ics calendar export.
 • Local Semantic Voice Vault Q&A: Ask questions across all your past recordings and get answers grounded in clickable [MM:SS] audio timestamp citations.
 • Overnight Batch Transcription: Queue long recordings for charging-only overnight transcription.
+• Optional Encrypted Cloud Backup: Securely sync and backup transcripts on Google Play.
 
 PRIVACY & OPEN SOURCE PROMISE
 • No ads, no trackers, no analytics, and no account or sign-up wall.

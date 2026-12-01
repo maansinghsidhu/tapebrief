@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -104,7 +105,7 @@ fun VoiceVaultScreen(
         Button(
             onClick = { onAsk(state.question) },
             enabled = !state.isSearching && state.question.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
@@ -178,9 +179,9 @@ private fun ProVaultPreviewGate(onEnableProPreview: () -> Unit) {
         Spacer(modifier = Modifier.height(14.dp))
         Button(
             onClick = onEnableProPreview,
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
-            Text("Enable Pro Preview (Free while billing is off)")
+            Text("Enable Pro Preview (Free)")
         }
     }
 }

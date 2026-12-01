@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,12 +105,13 @@ fun TapeDetailScreen(
     onOpenModelHub: () -> Unit,
     onInTapeFilterChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    hapticsEnabled: Boolean = true,
 ) {
     val tape = state.tape ?: return EmptyDetailPlaceholder(modifier)
-    var selectedTab by remember(tape.id) { mutableIntStateOf(0) }
-    var showRenameDialog by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showBookmarkDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable(tape.id) { mutableIntStateOf(0) }
+    var showRenameDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showBookmarkDialog by rememberSaveable { mutableStateOf(false) }
     val scrubberBars =
         remember(state.levels, tape.waveform) {
             if (state.levels.isNotEmpty()) WaveformMath.downsample(state.levels, 108) else tape.waveform
@@ -124,6 +127,7 @@ fun TapeDetailScreen(
                 onQuickBookmark = { onAddBookmark(tape.id, state.playback.positionMs, "") },
                 onCustomBookmark = { showBookmarkDialog = true },
                 onDeleteBookmark = onDeleteBookmark,
+                hapticsEnabled = hapticsEnabled,
                 compact = compactHeight,
             )
             DetailWorkspaceTabs(
@@ -335,6 +339,7 @@ private fun AudioTransportDeck(
     onQuickBookmark: () -> Unit,
     onCustomBookmark: () -> Unit,
     onDeleteBookmark: (Long) -> Unit,
+    hapticsEnabled: Boolean = true,
     compact: Boolean = false,
 ) {
     val savedMs = remember(playback.silences) { SilenceSkipper.savedMs(playback.silences) }
@@ -359,6 +364,7 @@ private fun AudioTransportDeck(
                 silences = playback.silences,
                 showSilenceMask = playback.skipSilence,
                 onSeek = onSeekTo,
+                hapticsEnabled = hapticsEnabled,
                 height = if (compact) 44.dp else 84.dp,
             )
 
@@ -485,7 +491,7 @@ private fun BookmarkChipsRail(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
-                    IconButton(onClick = { onDeleteBookmark(bm.id) }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = { onDeleteBookmark(bm.id) }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = "Delete bookmark ${bm.label}",
@@ -632,11 +638,17 @@ private fun EmptyTranscriptPanel(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text("Transcribing offline on-device…", style = MaterialTheme.typography.bodyMedium)
         } else if (hasInstalledModel || tape.isDemo) {
-            Button(onClick = onTranscribeNow, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Button(
+                onClick = onTranscribeNow,
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+            ) {
                 Text("Transcribe Locally Now")
             }
             if (isPro) {
-                OutlinedButton(onClick = onQueueOvernight, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(
+                    onClick = onQueueOvernight,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                ) {
                     Text("Queue for Overnight Charging Batch (Pro)")
                 }
             }
@@ -652,7 +664,10 @@ private fun EmptyTranscriptPanel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onOpenModelHub, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Button(
+                    onClick = onOpenModelHub,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                ) {
                     Text("Open Offline Model Hub")
                 }
             }
@@ -662,7 +677,7 @@ private fun EmptyTranscriptPanel(
 
 @Composable
 private fun RenameTapeDialog(currentTitle: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    var text by remember(currentTitle) { mutableStateOf(currentTitle) }
+    var text by rememberSaveable(currentTitle) { mutableStateOf(currentTitle) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Rename Tape") },

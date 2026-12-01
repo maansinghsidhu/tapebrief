@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -122,7 +123,7 @@ private fun ProBriefPreviewGate(onEnableProPreview: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(14.dp))
-            Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
                 Text("Enable Pro Preview (Free)")
             }
         }
@@ -141,7 +142,11 @@ private fun BriefHeaderControls(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Button(onClick = onGenerateBrief, enabled = !isBriefBusy && hasTranscript, modifier = Modifier.height(48.dp)) {
+        Button(
+            onClick = onGenerateBrief,
+            enabled = !isBriefBusy && hasTranscript,
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+        ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
             Text(if (brief == null) "Generate Brief" else "Regenerate")
@@ -191,7 +196,7 @@ private fun ActionItemsSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BriefSectionHeading("Action items")
-        OutlinedButton(onClick = onExportIcs, modifier = Modifier.height(40.dp)) {
+        OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Export .ics")

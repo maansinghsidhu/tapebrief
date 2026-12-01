@@ -5,20 +5,20 @@
 [![Google Play](https://img.shields.io/badge/Google%20Play-TapeBrief-E84A27?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.appfactory.tapebrief)
 [![F-Droid](https://img.shields.io/badge/F--Droid-TapeBrief-1976D2?logo=fdroid&logoColor=white)](https://f-droid.org/packages/io.appfactory.tapebrief/)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-TapeBrief-7FB7A6?logo=android&logoColor=111317)](https://apt.izzysoft.de/fdroid/index/apk/io.appfactory.tapebrief)
-[![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-1D2128?logo=github&logoColor=white)](https://github.com/appfactory/tapebrief/releases)
+[![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-1D2128?logo=github&logoColor=white)](https://github.com/maansinghsidhu/tapebrief/releases)
 [![License](https://img.shields.io/badge/License-Apache%202.0-D9B26F.svg)](LICENSE)
 
 TapeBrief is a native Kotlin + Jetpack Compose Android app engineered around an **Analog Tape & Precision Studio** design identity (`io.appfactory.tapebrief`). Built for lectures, meetings, interviews, and quiet late-night memos, it captures audio reliably via a foreground service that flushes to disk every 5 seconds, transcribes completely on-device, and distills long recordings into structured briefs without cloud uploads or subscriptions.
 
 ---
 
-## Key Capabilities: Free vs. On-Device Pro
+## Key Capabilities: Free vs. Pro
 
-TapeBrief provides **unlimited recording and offline transcription** in the free tier and includes a runtime `Free <-> Pro Preview` switcher in **Settings** (`BuildConfig.BILLING_ENABLED = false`) so every Pro capability can be tested upfront without paywalls.
+TapeBrief provides **unlimited recording and offline transcription** in the free tier and includes a runtime Pro preview switcher in **Settings** so every Pro capability can be tested upfront without paywalls.
 
-| Capability | Free Tier | On-Device Pro Tier |
+| Capability | Free Tier | Pro Tier |
 | :--- | :--- | :--- |
-| **Crash-Safe Background Recorder** | ForegroundService (`microphone\|dataSync`) with **5s disk flush**, live waveform & timestamped bookmarks | Included |
+| **Crash-Safe Background Recorder** | ForegroundService (`microphone|dataSync`) with **5s disk flush**, live waveform & timestamped bookmarks | Included |
 | **On-Device Speech Models** | **Vosk (Kaldi)** offline models via RAM-tiered Model Hub + optional **whisper.cpp** engine | Included |
 | **Playback & Transcript Sync** | Tap-to-seek `[MM:SS]` transcript rows, phosphor-teal playhead scrubber, haptic bookmark detents & silence skipping | Included |
 | **Vault Search** | Instant Room **FTS** full-text keyword search with timestamp jump | **Local Semantic Voice Vault Q&A** grounded in clickable `[MM:SS]` audio citations |
@@ -28,14 +28,15 @@ TapeBrief provides **unlimited recording and offline transcription** in the free
 
 ---
 
-## Dual-Flavor Privacy Guarantee
+## Dual-Flavor Architecture & Services
 
 TapeBrief enforces strict compile-time separation between its `foss` and `play` product flavors:
 
 | Guarantee | `foss` Flavor (F-Droid / IzzyOnDroid / GitHub) | `play` Flavor (Google Play) |
 | :--- | :--- | :--- |
-| **Internet / Network Access** | Audio capture & transcription are 100% offline; `INTERNET` is used solely for explicit, user-started speech model downloads | Same offline audio/transcription; optional network only for model downloads and user-initiated OAuth/Sync |
+| **Internet / Network Access** | Audio capture & transcription are 100% offline; `INTERNET` is used solely for explicit, user-started speech model downloads | Same offline audio/transcription; optional network for model downloads, Google Credential Manager, and cloud sync |
 | **Analytics, Ads & Trackers** | Zero ads, zero analytics, zero telemetry | Zero ads, zero third-party ad SDKs |
+| **Backend & Auth Tenant** | None | Isolated Firebase Auth tenant (`tapebrief-a4gqx`), Named Firestore DB (`tapebrief`), and Google Play Billing / Subscriptions |
 | **Proprietary Binaries / GMS** | Zero Play Services, zero Firebase, zero proprietary SDKs | Google Credential Manager & Firebase Auth/Sync strictly isolated under `src/play/` |
 | **Reproducible Builds** | `dependenciesInfo` excluded; Maven Central & Google Maven only | Conditional `google-services` plugin with automatic Local Preview fallback when unprovisioned |
 

@@ -38,9 +38,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,10 +50,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.tapebrief.AppContainer
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.platform.recorder.RecorderService
+import io.appfactory.tapebrief.ui.screens.AuthScreen
 import io.appfactory.tapebrief.ui.screens.DeckScreen
 import io.appfactory.tapebrief.ui.screens.LiveRecorderScreen
+import io.appfactory.tapebrief.ui.screens.PolicyDocumentDialog
 import io.appfactory.tapebrief.ui.screens.SettingsScreen
 import io.appfactory.tapebrief.ui.screens.StartRecordingSheet
+import io.appfactory.tapebrief.ui.screens.StudioPolicyDocument
+import io.appfactory.tapebrief.ui.screens.SubscriptionScreen
 import io.appfactory.tapebrief.ui.screens.TapeDetailScreen
 import io.appfactory.tapebrief.ui.screens.VoiceVaultScreen
 import io.appfactory.tapebrief.ui.theme.LocalStudioExtras
@@ -70,6 +76,12 @@ enum class StudioDestination(val label: String) {
     DECK("Deck"),
     VAULT("Vault"),
     SETTINGS("Settings"),
+}
+
+enum class SettingsSubRoute {
+    NONE,
+    AUTH,
+    SUBSCRIPTION,
 }
 
 sealed interface LaunchCommand {
@@ -102,10 +114,19 @@ fun AppRoot(
     val vaultState by vaultVm.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
 
-    var destination by remember { mutableStateOf(StudioDestination.DECK) }
-    var selectedTapeId by remember { mutableStateOf<Long?>(null) }
-    var showRecordSheet by remember { mutableStateOf(false) }
+    var destination by rememberSaveable { mutableStateOf(StudioDestination.DECK) }
+    var settingsSubRoute by rememberSaveable { mutableStateOf(SettingsSubRoute.NONE) }
+    var selectedTapeId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showRecordSheet by rememberSaveable { mutableStateOf(false) }
+    var activePolicyDocument by rememberSaveable { mutableStateOf<StudioPolicyDocument?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(selectedTapeId) {
+        selectedTapeId?.let { id ->
+            if (detailState.tape?.id != id) detailVm.openTape(id)
+        }
+    }
+
     val launchers =
         rememberStudioLaunchers(
             context = context,
@@ -118,51 +139,114 @@ fun AppRoot(
             onStartedRecording = { showRecordSheet = false },
         )
 
-    HandleLaunchCommandEffect(
+    AppRootSideEffects(
         launchCommand = launchCommand,
-        onConsume = onConsumeLaunchCommand,
-        onStartMemo = { launchers.startMic(TapeKind.MEMO, "") },
-        onOpenVault = {
+        onConsumeLaunchCommand = onConsumeLaunchCommand,
+        defaultKind = deckState.preferences.defaultKind,
+        launchers = launchers,
+        deckVm = deckVm,
+        detailVm = detailVm,
+        vaultVm = vaultVm,
+        settingsVm = settingsVm,
+        deckMsg = deckState.message,
+        detailMsg = detailState.message,
+        settingsMsg = settingsState.message,
+        snackbarHostState = snackbarHostState,
+        onNavigateVault = {
             destination = StudioDestination.VAULT
-            vaultVm.refreshCorpus()
+            settingsSubRoute = SettingsSubRoute.NONE
         },
         onOpenTape = { id ->
             destination = StudioDestination.DECK
+            settingsSubRoute = SettingsSubRoute.NONE
             selectedTapeId = id
+        },
+    )
+
+    TapeBriefTheme(deckState.preferences.themeMode, deckState.preferences.dynamicColor) {
+        AppRootBody(
+            destination = destination,
+            settingsSubRoute = settingsSubRoute,
+            selectedTapeId = selectedTapeId,
+            showRecordSheet = showRecordSheet,
+            snackbarHostState = snackbarHostState,
+            deckState = deckState,
+            detailState = detailState,
+            vaultState = vaultState,
+            settingsState = settingsState,
+            launchers = launchers,
+            onDestinationChange = { dest ->
+                destination = dest
+                if (dest != StudioDestination.SETTINGS) settingsSubRoute = SettingsSubRoute.NONE
+                if (dest == StudioDestination.VAULT) vaultVm.refreshCorpus()
+            },
+            onSettingsSubRouteChange = { settingsSubRoute = it },
+            onSelectedTapeChange = { selectedTapeId = it },
+            onShowRecordSheetChange = { showRecordSheet = it },
+            onOpenPolicyDocument = { activePolicyDocument = it },
+            deckVm = deckVm,
+            detailVm = detailVm,
+            vaultVm = vaultVm,
+            settingsVm = settingsVm,
+            modifier = modifier,
+        )
+
+        activePolicyDocument?.let { doc ->
+            PolicyDocumentDialog(
+                document = doc,
+                onDismiss = { activePolicyDocument = null },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppRootSideEffects(
+    launchCommand: LaunchCommand?,
+    onConsumeLaunchCommand: () -> Unit,
+    defaultKind: TapeKind,
+    launchers: StudioActivityLaunchers,
+    deckVm: StudioDeckViewModel,
+    detailVm: TapeDetailViewModel,
+    vaultVm: VoiceVaultViewModel,
+    settingsVm: SettingsViewModel,
+    deckMsg: String?,
+    detailMsg: String?,
+    settingsMsg: String?,
+    snackbarHostState: SnackbarHostState,
+    onNavigateVault: () -> Unit,
+    onOpenTape: (Long) -> Unit,
+) {
+    HandleLaunchCommandEffect(
+        launchCommand = launchCommand,
+        onConsume = onConsumeLaunchCommand,
+        onStartMemo = { launchers.startMic(defaultKind, "") },
+        onOpenVault = {
+            onNavigateVault()
+            vaultVm.refreshCorpus()
+        },
+        onOpenTape = { id ->
+            onOpenTape(id)
             detailVm.openTape(id)
         },
         onImportUri = { uri ->
-            destination = StudioDestination.DECK
             deckVm.importAudio(uri) { importedId ->
-                selectedTapeId = importedId
+                onOpenTape(importedId)
                 detailVm.openTape(importedId)
             }
         },
     )
-    SnackbarMessageEffect(deckState.message, detailState.message, settingsState.message, snackbarHostState) {
+    SnackbarMessageEffect(deckMsg, detailMsg, settingsMsg, snackbarHostState) {
         deckVm.consumeMessage()
         detailVm.consumeMessage()
         settingsVm.consumeMessage()
-    }
-
-    TapeBriefTheme(deckState.preferences.themeMode, deckState.preferences.dynamicColor) {
-        AppRootBody(
-            destination, selectedTapeId, showRecordSheet, snackbarHostState,
-            deckState, detailState, vaultState, settingsState, launchers,
-            onDestinationChange = { dest ->
-                destination = dest
-                if (dest == StudioDestination.VAULT) vaultVm.refreshCorpus()
-            },
-            onSelectedTapeChange = { selectedTapeId = it },
-            onShowRecordSheetChange = { showRecordSheet = it },
-            deckVm = deckVm, detailVm = detailVm, vaultVm = vaultVm, settingsVm = settingsVm, modifier = modifier,
-        )
     }
 }
 
 @Composable
 private fun AppRootBody(
     destination: StudioDestination,
+    settingsSubRoute: SettingsSubRoute,
     selectedTapeId: Long?,
     showRecordSheet: Boolean,
     snackbarHostState: SnackbarHostState,
@@ -172,8 +256,10 @@ private fun AppRootBody(
     settingsState: SettingsUiState,
     launchers: StudioActivityLaunchers,
     onDestinationChange: (StudioDestination) -> Unit,
+    onSettingsSubRouteChange: (SettingsSubRoute) -> Unit,
     onSelectedTapeChange: (Long?) -> Unit,
     onShowRecordSheetChange: (Boolean) -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
     deckVm: StudioDeckViewModel,
     detailVm: TapeDetailViewModel,
     vaultVm: VoiceVaultViewModel,
@@ -183,6 +269,7 @@ private fun AppRootBody(
     if (deckState.recording.active) {
         LiveRecorderScreen(
             state = deckState.recording,
+            hapticsEnabled = deckState.preferences.hapticsEnabled,
             onUpdateMetadata = deckVm::updateLiveMetadata,
             onDropBookmark = { label -> deckVm.sendRecorderCommand(RecorderService.ACTION_BOOKMARK, label) },
             onTogglePause = { deckVm.sendRecorderCommand(RecorderService.ACTION_PAUSE_RESUME) },
@@ -193,6 +280,7 @@ private fun AppRootBody(
     }
     StudioShellScaffold(
         destination = destination,
+        settingsSubRoute = settingsSubRoute,
         selectedTapeId = selectedTapeId,
         snackbarHostState = snackbarHostState,
         deckState = deckState,
@@ -200,6 +288,7 @@ private fun AppRootBody(
         vaultState = vaultState,
         settingsState = settingsState,
         onSelectDestination = onDestinationChange,
+        onSettingsSubRouteChange = onSettingsSubRouteChange,
         onSelectTape = { id, seekMs ->
             onSelectedTapeChange(id)
             detailVm.openTape(id, seekMs)
@@ -207,6 +296,7 @@ private fun AppRootBody(
         onClearSelection = { onSelectedTapeChange(null) },
         onOpenStartSheet = { onShowRecordSheetChange(true) },
         onRequestImportAudio = launchers.pickAudio,
+        onOpenPolicyDocument = onOpenPolicyDocument,
         deckVm = deckVm,
         detailVm = detailVm,
         vaultVm = vaultVm,
@@ -215,6 +305,7 @@ private fun AppRootBody(
     )
     if (showRecordSheet) {
         StartRecordingSheet(
+            defaultKind = deckState.preferences.defaultKind,
             onDismiss = { onShowRecordSheetChange(false) },
             onStartMicRecording = launchers.startMic,
             onStartBenchRecording = { kind, title, benchKey ->
@@ -280,6 +371,7 @@ private fun rememberStudioLaunchers(
 @Composable
 private fun StudioShellScaffold(
     destination: StudioDestination,
+    settingsSubRoute: SettingsSubRoute,
     selectedTapeId: Long?,
     snackbarHostState: SnackbarHostState,
     deckState: DeckUiState,
@@ -287,10 +379,12 @@ private fun StudioShellScaffold(
     vaultState: VaultUiState,
     settingsState: SettingsUiState,
     onSelectDestination: (StudioDestination) -> Unit,
+    onSettingsSubRouteChange: (SettingsSubRoute) -> Unit,
     onSelectTape: (Long, Long?) -> Unit,
     onClearSelection: () -> Unit,
     onOpenStartSheet: () -> Unit,
     onRequestImportAudio: () -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
     deckVm: StudioDeckViewModel,
     detailVm: TapeDetailViewModel,
     vaultVm: VoiceVaultViewModel,
@@ -300,7 +394,9 @@ private fun StudioShellScaffold(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isExpanded = maxWidth >= 600.dp
         val showingSingleDetail = !isExpanded && destination == StudioDestination.DECK && selectedTapeId != null
-        BackHandler(enabled = showingSingleDetail, onBack = onClearSelection)
+        val showingSettingsSub = destination == StudioDestination.SETTINGS && settingsSubRoute != SettingsSubRoute.NONE
+        BackHandler(enabled = showingSingleDetail) { onClearSelection() }
+        BackHandler(enabled = showingSettingsSub) { onSettingsSubRouteChange(SettingsSubRoute.NONE) }
 
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
@@ -319,7 +415,7 @@ private fun StudioShellScaffold(
                 }
             },
             bottomBar = {
-                if (!isExpanded && !showingSingleDetail) {
+                if (!isExpanded && !showingSingleDetail && !showingSettingsSub) {
                     StudioBottomBar(destination = destination, onSelect = onSelectDestination)
                 }
             },
@@ -331,6 +427,7 @@ private fun StudioShellScaffold(
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     StudioDestinationBody(
                         destination = destination,
+                        settingsSubRoute = settingsSubRoute,
                         isExpanded = isExpanded,
                         deckState = deckState,
                         detailState = detailState,
@@ -339,13 +436,18 @@ private fun StudioShellScaffold(
                         selectedTapeId = selectedTapeId,
                         onSelectTape = onSelectTape,
                         onBack = onClearSelection,
-                        onOpenModelHub = { onSelectDestination(StudioDestination.SETTINGS) },
+                        onOpenModelHub = {
+                            onSettingsSubRouteChange(SettingsSubRoute.NONE)
+                            onSelectDestination(StudioDestination.SETTINGS)
+                        },
+                        onSettingsSubRouteChange = onSettingsSubRouteChange,
                         onOpenVaultCitation = { id, ms ->
                             onSelectDestination(StudioDestination.DECK)
                             onSelectTape(id, ms)
                         },
                         onRequestImportAudio = onRequestImportAudio,
                         onOpenStartSheet = onOpenStartSheet,
+                        onOpenPolicyDocument = onOpenPolicyDocument,
                         deckVm = deckVm,
                         detailVm = detailVm,
                         vaultVm = vaultVm,
@@ -360,6 +462,7 @@ private fun StudioShellScaffold(
 @Composable
 private fun StudioDestinationBody(
     destination: StudioDestination,
+    settingsSubRoute: SettingsSubRoute,
     isExpanded: Boolean,
     deckState: DeckUiState,
     detailState: TapeDetailUiState,
@@ -369,9 +472,11 @@ private fun StudioDestinationBody(
     onSelectTape: (Long, Long?) -> Unit,
     onBack: () -> Unit,
     onOpenModelHub: () -> Unit,
+    onSettingsSubRouteChange: (SettingsSubRoute) -> Unit,
     onOpenVaultCitation: (Long, Long) -> Unit,
     onRequestImportAudio: () -> Unit,
     onOpenStartSheet: () -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
     deckVm: StudioDeckViewModel,
     detailVm: TapeDetailViewModel,
     vaultVm: VoiceVaultViewModel,
@@ -383,6 +488,7 @@ private fun StudioDestinationBody(
                 isExpanded = isExpanded,
                 deckState = deckState,
                 detailState = detailState,
+                hapticsEnabled = deckState.preferences.hapticsEnabled,
                 selectedTapeId = selectedTapeId,
                 onSelectTape = onSelectTape,
                 onBack = onBack,
@@ -401,16 +507,81 @@ private fun StudioDestinationBody(
                 onOpenCitation = onOpenVaultCitation,
             )
         StudioDestination.SETTINGS ->
+            SettingsDestinationContent(
+                settingsSubRoute = settingsSubRoute,
+                settingsState = settingsState,
+                onSettingsSubRouteChange = onSettingsSubRouteChange,
+                onOpenPolicyDocument = onOpenPolicyDocument,
+                settingsVm = settingsVm,
+            )
+    }
+}
+
+@Composable
+private fun SettingsDestinationContent(
+    settingsSubRoute: SettingsSubRoute,
+    settingsState: SettingsUiState,
+    onSettingsSubRouteChange: (SettingsSubRoute) -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
+    settingsVm: SettingsViewModel,
+) {
+    when (settingsSubRoute) {
+        SettingsSubRoute.NONE ->
             SettingsScreen(
                 state = settingsState,
+                onOpenAuth = {
+                    settingsVm.clearAuthError()
+                    onSettingsSubRouteChange(SettingsSubRoute.AUTH)
+                },
+                onOpenSubscription = { onSettingsSubRouteChange(SettingsSubRoute.SUBSCRIPTION) },
                 onSetPreviewTier = settingsVm::setPreviewTier,
                 onUpdatePreference = settingsVm::updatePreference,
                 onModelAction = settingsVm::handleModelAction,
                 onProcessQueuedNow = settingsVm::processQueuedNow,
                 onLoadDemoBench = settingsVm::loadDemoBench,
-                onSignIn = settingsVm::signIn,
+                onSyncNow = settingsVm::syncNow,
+                onRestoreCloud = settingsVm::restoreFromCloud,
                 onSignOut = settingsVm::signOut,
+                onRequestAccountDeletion = settingsVm::requestAccountDeletion,
+                onReauthGoogleAndDelete = settingsVm::reauthenticateAndDeleteWithGoogle,
+                onReauthPasswordAndDelete = settingsVm::reauthenticateAndDeleteWithPassword,
+                onDismissRecentLoginPrompt = settingsVm::dismissRecentLoginPrompt,
+                onExportLocalBackup = settingsVm::exportLocalBackup,
+                onClearTemporaryCache = settingsVm::clearTemporaryCache,
                 onUpdateByok = settingsVm::updateByok,
+                onOpenPolicyDocument = onOpenPolicyDocument,
+            )
+        SettingsSubRoute.AUTH ->
+            AuthScreen(
+                state = settingsState,
+                onBack = { onSettingsSubRouteChange(SettingsSubRoute.NONE) },
+                onGoogleSignIn = { activity ->
+                    settingsVm.signInWithGoogle(activity) {
+                        onSettingsSubRouteChange(SettingsSubRoute.NONE)
+                    }
+                },
+                onEmailSignIn = { email, password ->
+                    settingsVm.signInWithEmail(email, password) {
+                        onSettingsSubRouteChange(SettingsSubRoute.NONE)
+                    }
+                },
+                onEmailSignUp = { name, email, password ->
+                    settingsVm.signUpWithEmail(name, email, password) {
+                        onSettingsSubRouteChange(SettingsSubRoute.NONE)
+                    }
+                },
+                onSendPasswordReset = settingsVm::sendPasswordReset,
+                onExportLocalBackup = settingsVm::exportLocalBackup,
+                onClearError = settingsVm::clearAuthError,
+            )
+        SettingsSubRoute.SUBSCRIPTION ->
+            SubscriptionScreen(
+                state = settingsState,
+                onBack = { onSettingsSubRouteChange(SettingsSubRoute.NONE) },
+                onActivateProPreview = settingsVm::setPreviewTier,
+                onRestorePurchases = settingsVm::restorePurchases,
+                onOpenPrivacy = { onOpenPolicyDocument(StudioPolicyDocument.PRIVACY) },
+                onOpenTerms = { onOpenPolicyDocument(StudioPolicyDocument.TERMS) },
             )
     }
 }
@@ -420,6 +591,7 @@ private fun DeckDestinationContent(
     isExpanded: Boolean,
     deckState: DeckUiState,
     detailState: TapeDetailUiState,
+    hapticsEnabled: Boolean,
     selectedTapeId: Long?,
     onSelectTape: (Long, Long?) -> Unit,
     onBack: () -> Unit,
@@ -447,6 +619,7 @@ private fun DeckDestinationContent(
             VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             TapeDetailPane(
                 detailState = detailState,
+                hapticsEnabled = hapticsEnabled,
                 showBack = false,
                 onBack = onBack,
                 detailVm = detailVm,
@@ -457,6 +630,7 @@ private fun DeckDestinationContent(
     } else if (selectedTapeId != null) {
         TapeDetailPane(
             detailState = detailState,
+            hapticsEnabled = hapticsEnabled,
             showBack = true,
             onBack = onBack,
             detailVm = detailVm,
@@ -481,6 +655,7 @@ private fun DeckDestinationContent(
 @Composable
 private fun TapeDetailPane(
     detailState: TapeDetailUiState,
+    hapticsEnabled: Boolean,
     showBack: Boolean,
     onBack: () -> Unit,
     detailVm: TapeDetailViewModel,
@@ -489,6 +664,7 @@ private fun TapeDetailPane(
 ) {
     TapeDetailScreen(
         state = detailState,
+        hapticsEnabled = hapticsEnabled,
         showBack = showBack,
         onBack = onBack,
         onTogglePlayPause = detailVm.player::togglePlayPause,
@@ -581,7 +757,7 @@ private fun StudioBottomBar(destination: StudioDestination, onSelect: (StudioDes
                 selected = destination == dest,
                 onClick = { onSelect(dest) },
                 icon = { Icon(destinationIcon(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -595,7 +771,7 @@ private fun StudioNavRail(destination: StudioDestination, onSelect: (StudioDesti
                 selected = destination == dest,
                 onClick = { onSelect(dest) },
                 icon = { Icon(destinationIcon(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

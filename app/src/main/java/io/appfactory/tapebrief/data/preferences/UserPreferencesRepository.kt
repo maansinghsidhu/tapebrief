@@ -3,8 +3,10 @@ package io.appfactory.tapebrief.data.preferences
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.tapebrief.domain.model.TapeKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,6 +26,10 @@ data class UserPreferences(
     val activeModelId: String? = null,
     val autoTranscribe: Boolean = true,
     val demoBenchLoaded: Boolean = false,
+    val hapticsEnabled: Boolean = true,
+    val defaultKind: TapeKind = TapeKind.MEMO,
+    val lastSyncedAtMs: Long = 0L,
+    val lastSyncSummary: String? = null,
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -34,12 +40,19 @@ class UserPreferencesRepository(private val context: Context) {
     private val modelKey = stringPreferencesKey("active_model")
     private val autoTranscribeKey = booleanPreferencesKey("auto_transcribe")
     private val demoKey = booleanPreferencesKey("demo_loaded")
+    private val hapticsKey = booleanPreferencesKey("haptics_enabled")
+    private val defaultKindKey = stringPreferencesKey("default_kind")
+    private val lastSyncedAtKey = longPreferencesKey("last_synced_at_ms")
+    private val lastSyncSummaryKey = stringPreferencesKey("last_sync_summary")
 
     val preferences: Flow<UserPreferences> =
         context.userPrefs.data.map { p ->
             val mode =
                 runCatching { StudioThemeMode.valueOf(p[themeModeKey] ?: StudioThemeMode.DARK.name) }
                     .getOrDefault(StudioThemeMode.DARK)
+            val kind =
+                runCatching { TapeKind.valueOf(p[defaultKindKey] ?: TapeKind.MEMO.name) }
+                    .getOrDefault(TapeKind.MEMO)
             UserPreferences(
                 themeMode = mode,
                 dynamicColor = p[dynamicColorKey] ?: false,
@@ -48,6 +61,10 @@ class UserPreferencesRepository(private val context: Context) {
                 activeModelId = p[modelKey],
                 autoTranscribe = p[autoTranscribeKey] ?: true,
                 demoBenchLoaded = p[demoKey] ?: false,
+                hapticsEnabled = p[hapticsKey] ?: true,
+                defaultKind = kind,
+                lastSyncedAtMs = p[lastSyncedAtKey] ?: 0L,
+                lastSyncSummary = p[lastSyncSummaryKey],
             )
         }
 
@@ -62,6 +79,20 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setAutoTranscribe(enabled: Boolean) = context.userPrefs.edit { it[autoTranscribeKey] = enabled }
 
     suspend fun setDemoBenchLoaded(loaded: Boolean) = context.userPrefs.edit { it[demoKey] = loaded }
+
+    suspend fun setHapticsEnabled(enabled: Boolean) = context.userPrefs.edit { it[hapticsKey] = enabled }
+
+    suspend fun setDefaultKind(kind: TapeKind) = context.userPrefs.edit { it[defaultKindKey] = kind.name }
+
+    suspend fun setLastSync(syncedAtMs: Long, summary: String) = context.userPrefs.edit {
+        it[lastSyncedAtKey] = syncedAtMs
+        it[lastSyncSummaryKey] = summary
+    }
+
+    suspend fun clearSyncMetadata() = context.userPrefs.edit {
+        it.remove(lastSyncedAtKey)
+        it.remove(lastSyncSummaryKey)
+    }
 
     suspend fun setActiveModel(id: String?) = context.userPrefs.edit {
         if (id == null) it.remove(modelKey) else it[modelKey] = id

@@ -7,13 +7,18 @@ import androidx.work.WorkInfo
 import io.appfactory.tapebrief.AppContainer
 import io.appfactory.tapebrief.data.preferences.StudioThemeMode
 import io.appfactory.tapebrief.data.preferences.UserPreferences
+import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.model.TapeStatus
 import io.appfactory.tapebrief.domain.stt.ModelCatalog
 import io.appfactory.tapebrief.domain.stt.SpeechModelSpec
 import io.appfactory.tapebrief.platform.AccountState
 import io.appfactory.tapebrief.platform.AppTier
+import io.appfactory.tapebrief.platform.AuthFailureReason
+import io.appfactory.tapebrief.platform.AuthFlowException
 import io.appfactory.tapebrief.platform.EntitlementSource
+import io.appfactory.tapebrief.platform.export.ShareExportHelper
 import io.appfactory.tapebrief.platform.stt.WhisperCppEngine
+import io.appfactory.tapebrief.platform.widget.BriefBoardWidgetUpdater
 import io.appfactory.tapebrief.platform.work.ModelDownloadWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +28,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val MAX_CLOUD_BACKUP_BYTES = 524_288
 
 enum class ModelAction {
     DOWNLOAD,
@@ -35,8 +42,15 @@ data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
     val isFirebaseConfigured: Boolean = false,
+    val supportsEmailPasswordAuth: Boolean = false,
+    val isCloudSyncSupported: Boolean = false,
+    val isAuthBusy: Boolean = false,
+    val isSyncBusy: Boolean = false,
+    val authError: String? = null,
+    val requiresRecentLoginForDelete: Boolean = false,
     val byokSupported: Boolean = false,
     val byokEnabled: Boolean = false,
     val byokHasKey: Boolean = false,
@@ -51,9 +65,11 @@ data class SettingsUiState(
     val message: String? = null,
 )
 
+@Suppress("TooManyFunctions")
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     private val modelStoreTick = MutableStateFlow(0)
     private val message = MutableStateFlow<String?>(null)
+    private val authStatus = MutableStateFlow(AuthStatusSnapshot())
     private val totalRamMb = deviceTotalRamMb(container.appContext)
 
     private val accountFlow =
@@ -73,8 +89,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             container.tapeRepository.observeTapes(),
             modelStoreTick,
             message,
-        ) { workInfos, tapes, _, msg ->
-            HubSnapshot(workInfos, tapes.count { it.status == TapeStatus.QUEUED }, msg)
+            authStatus,
+        ) { workInfos, tapes, _, msg, auth ->
+            HubSnapshot(workInfos, tapes.count { it.status == TapeStatus.QUEUED }, msg, auth)
         }
 
     val uiState: StateFlow<SettingsUiState> =
@@ -98,8 +115,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 preferences = prefs,
                 tier = acct.tier,
                 entitlementSource = acct.source,
+                isBillingLive = container.entitlementRepository.isBillingLive,
                 accountState = acct.account,
                 isFirebaseConfigured = container.accountAuthRepository.isFirebaseConfigured,
+                supportsEmailPasswordAuth = container.accountAuthRepository.supportsEmailPasswordAuth,
+                isCloudSyncSupported = container.cloudSyncRepository.isCloudSyncSupported,
+                isAuthBusy = hub.auth.isAuthBusy,
+                isSyncBusy = hub.auth.isSyncBusy,
+                authError = hub.auth.authError,
+                requiresRecentLoginForDelete = hub.auth.requiresRecentLogin,
                 byokSupported = container.byokBriefConfig.isSupported,
                 byokEnabled = acct.byokEnabled,
                 byokHasKey = acct.byokHasKey,
@@ -119,12 +143,27 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun restorePurchases() {
+        viewModelScope.launch {
+            container.entitlementRepository.refreshEntitlements()
+            val current = container.entitlementRepository.tier.value
+            message.value =
+                if (current == AppTier.PRO) {
+                    "Pro Studio access confirmed."
+                } else {
+                    "No active Play purchase found. You can explore Pro Studio anytime in Preview."
+                }
+        }
+    }
+
     fun updatePreference(
         themeMode: StudioThemeMode? = null,
         dynamicColor: Boolean? = null,
         skipSilence: Boolean? = null,
         overnightQueue: Boolean? = null,
         autoTranscribe: Boolean? = null,
+        hapticsEnabled: Boolean? = null,
+        defaultKind: TapeKind? = null,
     ) {
         viewModelScope.launch {
             val prefs = container.preferencesRepository
@@ -133,6 +172,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             skipSilence?.let { prefs.setSkipSilence(it) }
             overnightQueue?.let { prefs.setOvernightQueue(it) }
             autoTranscribe?.let { prefs.setAutoTranscribe(it) }
+            hapticsEnabled?.let { prefs.setHapticsEnabled(it) }
+            defaultKind?.let { prefs.setDefaultKind(it) }
         }
     }
 
@@ -180,23 +221,195 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.demoBenchSeeder.loadDemoBench()
             container.preferencesRepository.setDemoBenchLoaded(true)
+            BriefBoardWidgetUpdater.refreshAll(container.appContext)
             message.value = "Demo lecture, meeting & memo loaded on Deck."
         }
     }
 
-    fun signIn(activity: Activity?) {
-        viewModelScope.launch {
-            container.accountAuthRepository
-                .signIn(activity)
-                .onSuccess { signedIn -> message.value = "Signed in: ${signedIn.provider}" }
-                .onFailure { err -> message.value = err.message ?: "Sign-in failed." }
+    fun signInWithGoogle(activity: Activity?, onSuccess: () -> Unit = {}) {
+        runAuthAction(onSuccess = onSuccess) {
+            container.accountAuthRepository.signIn(activity)
         }
+    }
+
+    fun signInWithEmail(email: String, password: String, onSuccess: () -> Unit = {}) {
+        runAuthAction(onSuccess = onSuccess) {
+            container.accountAuthRepository.signInWithEmail(email, password)
+        }
+    }
+
+    fun signUpWithEmail(displayName: String, email: String, password: String, onSuccess: () -> Unit = {}) {
+        runAuthAction(onSuccess = onSuccess) {
+            container.accountAuthRepository.signUpWithEmail(displayName, email, password)
+        }
+    }
+
+    fun sendPasswordReset(email: String) {
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
+            container.accountAuthRepository
+                .sendPasswordReset(email)
+                .onSuccess {
+                    message.value = "Password reset instructions sent to ${email.trim()}."
+                }.onFailure { err ->
+                    authStatus.value = authStatus.value.copy(authError = err.message ?: "Reset failed.")
+                }
+            authStatus.value = authStatus.value.copy(isAuthBusy = false)
+        }
+    }
+
+    fun clearAuthError() {
+        authStatus.value = authStatus.value.copy(authError = null)
     }
 
     fun signOut() {
         viewModelScope.launch {
             container.accountAuthRepository.signOut()
-            message.value = "Signed out."
+            container.preferencesRepository.clearSyncMetadata()
+            message.value = "Signed out. Local recordings remain on this device."
+        }
+    }
+
+    fun syncNow() {
+        val account = uiState.value.accountState
+        val prefs = uiState.value.preferences
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isSyncBusy = true)
+            val result =
+                container.studioBackupRepository
+                    .buildJsonBackup(maxBytes = MAX_CLOUD_BACKUP_BYTES)
+                    .mapCatching { (json, count) ->
+                        val prefsMap =
+                            mapOf(
+                                "themeMode" to prefs.themeMode.name,
+                                "dynamicColor" to prefs.dynamicColor,
+                                "skipSilence" to prefs.skipSilence,
+                                "autoTranscribe" to prefs.autoTranscribe,
+                                "overnightQueue" to prefs.overnightQueue,
+                            )
+                        container.cloudSyncRepository
+                            .syncStudioBackup(account, json, count, prefsMap)
+                            .getOrThrow()
+                    }
+            result
+                .onSuccess { outcome ->
+                    container.preferencesRepository.setLastSync(outcome.syncedAtMs, outcome.summary)
+                    message.value = outcome.summary
+                }.onFailure { err ->
+                    message.value = err.message ?: "Cloud sync could not complete right now."
+                }
+            authStatus.value = authStatus.value.copy(isSyncBusy = false)
+        }
+    }
+
+    fun restoreFromCloud() {
+        val account = uiState.value.accountState
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isSyncBusy = true)
+            val result =
+                container.cloudSyncRepository
+                    .restoreStudioBackup(account)
+                    .mapCatching { rawJson ->
+                        if (rawJson.isNullOrBlank()) {
+                            0
+                        } else {
+                            container.studioBackupRepository.restoreFromJson(rawJson).getOrThrow()
+                        }
+                    }
+            result
+                .onSuccess { restored ->
+                    BriefBoardWidgetUpdater.refreshAll(container.appContext)
+                    message.value =
+                        if (restored > 0) {
+                            "Restored $restored tape(s) from cloud backup."
+                        } else {
+                            "Your local studio already matches the latest cloud backup."
+                        }
+                }.onFailure { err ->
+                    message.value = err.message ?: "Could not restore cloud backup."
+                }
+            authStatus.value = authStatus.value.copy(isSyncBusy = false)
+        }
+    }
+
+    fun requestAccountDeletion() {
+        viewModelScope.launch {
+            executeDeleteAccountFlow()
+        }
+    }
+
+    fun reauthenticateAndDeleteWithGoogle(activity: Activity?) {
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
+            val reauth = container.accountAuthRepository.reauthenticateWithGoogle(activity)
+            reauth
+                .onSuccess {
+                    authStatus.value = authStatus.value.copy(requiresRecentLogin = false)
+                    executeDeleteAccountFlow()
+                }.onFailure { err ->
+                    authStatus.value =
+                        authStatus.value.copy(
+                            isAuthBusy = false,
+                            authError = err.message ?: "Google verification failed.",
+                        )
+                }
+        }
+    }
+
+    fun reauthenticateAndDeleteWithPassword(password: String) {
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
+            val reauth = container.accountAuthRepository.reauthenticateWithPassword(password)
+            reauth
+                .onSuccess {
+                    authStatus.value = authStatus.value.copy(requiresRecentLogin = false)
+                    executeDeleteAccountFlow()
+                }.onFailure { err ->
+                    authStatus.value =
+                        authStatus.value.copy(
+                            isAuthBusy = false,
+                            authError = err.message ?: "Password verification failed.",
+                        )
+                }
+        }
+    }
+
+    fun dismissRecentLoginPrompt() {
+        authStatus.value = authStatus.value.copy(requiresRecentLogin = false, authError = null)
+    }
+
+    fun exportLocalBackup() {
+        viewModelScope.launch {
+            val result =
+                container.studioBackupRepository
+                    .buildJsonBackup(maxBytes = null)
+                    .mapCatching { (json, _) ->
+                        withContext(Dispatchers.IO) {
+                            ShareExportHelper.shareStudioBackupJson(
+                                container.appContext,
+                                container.tapeFiles,
+                                json,
+                            ).getOrThrow()
+                        }
+                    }
+            result
+                .onSuccess { message.value = "Prepared TapeBrief JSON backup for export." }
+                .onFailure { err -> message.value = err.message ?: "Backup export failed." }
+        }
+    }
+
+    fun clearTemporaryCache() {
+        viewModelScope.launch {
+            val count =
+                withContext(Dispatchers.IO) {
+                    ShareExportHelper.clearTemporaryCache(container.appContext, container.tapeFiles)
+                }
+            message.value =
+                if (count > 0) {
+                    "Cleared $count temporary export/cache file(s). Saved tapes untouched."
+                } else {
+                    "Export cache is already clean."
+                }
         }
     }
 
@@ -214,6 +427,67 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         message.value = null
     }
 
+    private fun runAuthAction(
+        onSuccess: () -> Unit,
+        block: suspend () -> Result<AccountState.SignedIn>,
+    ) {
+        viewModelScope.launch {
+            authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
+            block()
+                .onSuccess { signedIn ->
+                    authStatus.value = authStatus.value.copy(isAuthBusy = false, authError = null)
+                    message.value = "Signed in as ${signedIn.displayName}"
+                    onSuccess()
+                }.onFailure { err ->
+                    val flowErr = err as? AuthFlowException
+                    val msg =
+                        if (flowErr?.reason == AuthFailureReason.CANCELLED) {
+                            null
+                        } else {
+                            err.message ?: "Authentication could not be completed."
+                        }
+                    authStatus.value = authStatus.value.copy(isAuthBusy = false, authError = msg)
+                }
+        }
+    }
+
+    private suspend fun executeDeleteAccountFlow() {
+        authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
+        val result =
+            container.accountAuthRepository.deleteAccount { uid ->
+                container.cloudSyncRepository.deleteUserCloudData(uid)
+            }
+        result
+            .onSuccess {
+                container.preferencesRepository.clearSyncMetadata()
+                authStatus.value =
+                    authStatus.value.copy(
+                        isAuthBusy = false,
+                        requiresRecentLogin = false,
+                        authError = null,
+                    )
+                message.value = "Account deleted. Your local recordings remain safe on this device."
+            }.onFailure { err ->
+                val needsRecent = (err as? AuthFlowException)?.reason == AuthFailureReason.RECENT_LOGIN_REQUIRED
+                authStatus.value =
+                    authStatus.value.copy(
+                        isAuthBusy = false,
+                        requiresRecentLogin = needsRecent,
+                        authError = if (needsRecent) null else (err.message ?: "Account deletion failed."),
+                    )
+                if (!needsRecent) {
+                    message.value = err.message ?: "Account deletion failed."
+                }
+            }
+    }
+
+    private data class AuthStatusSnapshot(
+        val isAuthBusy: Boolean = false,
+        val isSyncBusy: Boolean = false,
+        val authError: String? = null,
+        val requiresRecentLogin: Boolean = false,
+    )
+
     private data class AccountSnapshot(
         val tier: AppTier,
         val source: EntitlementSource,
@@ -222,7 +496,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         val byokHasKey: Boolean,
     )
 
-    private data class HubSnapshot(val workInfos: List<WorkInfo>, val queuedCount: Int, val message: String?)
+    private data class HubSnapshot(
+        val workInfos: List<WorkInfo>,
+        val queuedCount: Int,
+        val message: String?,
+        val auth: AuthStatusSnapshot,
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
