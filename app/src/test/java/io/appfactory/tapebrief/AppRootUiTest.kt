@@ -9,9 +9,11 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -133,7 +135,8 @@ class AppRootUiTest {
                 composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
             }
         }.onFailure { err ->
-            throw AssertionError("Timed out waiting for text '$text' (substring=$substring)", err)
+            val tree = runCatching { composeRule.onRoot().printToString() }.getOrDefault("<unavailable>")
+            throw AssertionError("Timed out waiting for text '$text' (substring=$substring)\n$tree", err)
         }
     }
 }
