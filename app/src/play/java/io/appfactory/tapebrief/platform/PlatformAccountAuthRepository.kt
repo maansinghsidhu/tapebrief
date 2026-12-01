@@ -272,9 +272,8 @@ class PlatformAccountAuthRepository(
         }
     }
 
-    override suspend fun deleteAccount(
-        onDeleteCloudData: suspend (uid: String) -> Result<Unit>,
-    ): Result<Unit> = authMutex.withLock {
+    override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): Result<Unit> =
+        authMutex.withLock {
         val current = _accountState.value as? AccountState.SignedIn
         if (!isFirebaseConfigured || current?.isPreviewSession == true) {
             val uid = current?.uid ?: "preview-studio-user"

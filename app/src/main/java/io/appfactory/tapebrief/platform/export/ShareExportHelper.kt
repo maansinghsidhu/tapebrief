@@ -58,11 +58,7 @@ object ShareExportHelper {
         target
     }
 
-    fun shareStudioBackupJson(
-        context: Context,
-        tapeFiles: TapeFiles,
-        backupJson: String,
-    ): Result<File> = runCatching {
+    fun shareStudioBackupJson(context: Context, tapeFiles: TapeFiles, backupJson: String): Result<File> = runCatching {
         val exportDir = tapeFiles.exportDir(context.cacheDir)
         val stamp =
             Instant

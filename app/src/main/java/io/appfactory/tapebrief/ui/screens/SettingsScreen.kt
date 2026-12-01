@@ -412,10 +412,7 @@ private fun StudioPreferencesSection(
 }
 
 @Composable
-private fun ThemeAndCategoryPreferences(
-    state: SettingsUiState,
-    onUpdatePreference: (StudioPreferencePatch) -> Unit,
-) {
+private fun ThemeAndCategoryPreferences(state: SettingsUiState, onUpdatePreference: (StudioPreferencePatch) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

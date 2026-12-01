@@ -20,9 +20,7 @@ private const val PREVIEW_SNAPSHOT_REL_PATH = "snapshots/play-studio-snapshot.js
  * `BuildConfig.FIRESTORE_DATABASE_ID` (`tapebrief`). Falls back cleanly to a local preview
  * snapshot when `google-services.json` is absent in public CI or Robolectric.
  */
-class PlatformCloudSyncRepository(
-    private val context: Context,
-) : CloudSyncRepository {
+class PlatformCloudSyncRepository(private val context: Context) : CloudSyncRepository {
     private val isRobolectric: Boolean = Build.FINGERPRINT.equals("robolectric", ignoreCase = true)
     override val isCloudSyncSupported: Boolean = true
 
@@ -83,9 +81,7 @@ class PlatformCloudSyncRepository(
                     summary = "Synced $itemCount tape(s) to private cloud studio",
                 )
             } else {
-                val target = File(context.filesDir, PREVIEW_SNAPSHOT_REL_PATH).apply {
-                    parentFile?.mkdirs()
-                }
+                val target = File(context.filesDir, PREVIEW_SNAPSHOT_REL_PATH).apply { parentFile?.mkdirs() }
                 target.writeText(backupJson, Charsets.UTF_8)
                 CloudSyncOutcome(
                     syncedAtMs = now,

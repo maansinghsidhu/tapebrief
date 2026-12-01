@@ -53,10 +53,7 @@ import io.appfactory.tapebrief.ui.theme.StudioMonoText
 import io.appfactory.tapebrief.ui.viewmodels.SettingsUiState
 
 @Composable
-fun SubscriptionSummaryCard(
-    tier: AppTier,
-    onManagePlan: () -> Unit,
-) {
+fun SubscriptionSummaryCard(tier: AppTier, onManagePlan: () -> Unit) {
     val isPro = tier == AppTier.PRO
     ProBrassCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -213,11 +210,7 @@ fun AboutAndGrowthSection(
 }
 
 @Composable
-fun DeveloperPreviewSection(
-    tier: AppTier,
-    sourceLabel: String,
-    onTogglePreview: (Boolean) -> Unit,
-) {
+fun DeveloperPreviewSection(tier: AppTier, sourceLabel: String, onTogglePreview: (Boolean) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Surface(
@@ -283,12 +276,7 @@ fun DeveloperPreviewSection(
 }
 
 @Composable
-private fun SettingsActionRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
+private fun SettingsActionRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
         modifier =
         Modifier
@@ -407,12 +395,9 @@ private fun sendFeedbackIntent(context: Context) {
         }.isSuccess
     if (!started) {
         runCatching {
-            context.startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/maansinghsidhu/tapebrief/issues"),
-                ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) },
-            )
+            val issueUrl = Uri.parse("https://github.com/maansinghsidhu/tapebrief/issues")
+            val viewIntent = Intent(Intent.ACTION_VIEW, issueUrl).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            context.startActivity(viewIntent)
         }
     }
 }

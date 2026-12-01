@@ -387,11 +387,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     .buildJsonBackup(maxBytes = null)
                     .mapCatching { (json, _) ->
                         withContext(Dispatchers.IO) {
-                            ShareExportHelper.shareStudioBackupJson(
-                                container.appContext,
-                                container.tapeFiles,
-                                json,
-                            ).getOrThrow()
+                            ShareExportHelper
+                                .shareStudioBackupJson(container.appContext, container.tapeFiles, json)
+                                .getOrThrow()
                         }
                     }
             result
@@ -429,10 +427,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         message.value = null
     }
 
-    private fun runAuthAction(
-        onSuccess: () -> Unit,
-        block: suspend () -> Result<AccountState.SignedIn>,
-    ) {
+    private fun runAuthAction(onSuccess: () -> Unit, block: suspend () -> Result<AccountState.SignedIn>) {
         viewModelScope.launch {
             authStatus.value = authStatus.value.copy(isAuthBusy = true, authError = null)
             block()

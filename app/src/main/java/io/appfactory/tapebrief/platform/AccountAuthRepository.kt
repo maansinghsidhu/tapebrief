@@ -47,19 +47,14 @@ interface AccountAuthRepository {
 
     suspend fun signIn(activity: Activity? = null): Result<AccountState.SignedIn>
 
-    suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> =
-        Result.failure(
-            AuthFlowException(
-                AuthFailureReason.OPERATION_NOT_ALLOWED,
-                "Email sign-in is only available on the Google Play release.",
-            ),
-        )
+    suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> = Result.failure(
+        AuthFlowException(
+            AuthFailureReason.OPERATION_NOT_ALLOWED,
+            "Email sign-in is only available on the Google Play release.",
+        ),
+    )
 
-    suspend fun signUpWithEmail(
-        displayName: String,
-        email: String,
-        password: String,
-    ): Result<AccountState.SignedIn> =
+    suspend fun signUpWithEmail(displayName: String, email: String, password: String): Result<AccountState.SignedIn> =
         Result.failure(
             AuthFlowException(
                 AuthFailureReason.OPERATION_NOT_ALLOWED,
@@ -67,13 +62,12 @@ interface AccountAuthRepository {
             ),
         )
 
-    suspend fun sendPasswordReset(email: String): Result<Unit> =
-        Result.failure(
-            AuthFlowException(
-                AuthFailureReason.OPERATION_NOT_ALLOWED,
-                "Password reset is only available on the Google Play release.",
-            ),
-        )
+    suspend fun sendPasswordReset(email: String): Result<Unit> = Result.failure(
+        AuthFlowException(
+            AuthFailureReason.OPERATION_NOT_ALLOWED,
+            "Password reset is only available on the Google Play release.",
+        ),
+    )
 
     suspend fun reauthenticateWithGoogle(activity: Activity? = null): Result<Unit> = Result.success(Unit)
 
