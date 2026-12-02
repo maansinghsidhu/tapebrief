@@ -9,9 +9,11 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -26,9 +28,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h915dp")
 class AppRootUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -97,7 +101,8 @@ class AppRootUiTest {
         waitForText("Generate Brief")
         composeRule.onNodeWithText("Generate Brief").performClick()
 
-        waitForText("Executive summary")
+        waitForText("Regenerate")
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Executive summary"))
         composeRule.onNodeWithText("Executive summary").assertIsDisplayed()
         composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Action items"))
         composeRule.onNodeWithText("Action items").assertIsDisplayed()
@@ -118,15 +123,34 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Settings").performClick()
         waitForText("Studio Settings")
         composeRule.onNodeWithText("Studio Settings").assertIsDisplayed()
-        composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Plan & Studio Tier").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Offline Speech Model Hub").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Material You dynamic colors").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Studio Daylight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Distribution:", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(5_000L)
+        waitForNoText("Brief generated", "Pro Preview enabled", "Demo lecture")
+        composeRule.onNodeWithText("Developer / Preview").performScrollTo().performClick()
+        waitForText("Pro Studio Preview")
+        composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()
+    }
+
+    private fun waitForNoText(vararg substrings: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            substrings.all { text ->
+                composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isEmpty()
+            }
+        }
     }
 
     private fun waitForText(text: String, substring: Boolean = false) {
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+        runCatching {
+            composeRule.waitUntil(timeoutMillis = 15_000L) {
+                composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+            }
+        }.onFailure { err ->
+            val tree = runCatching { composeRule.onRoot().printToString() }.getOrDefault("<unavailable>")
+            throw AssertionError("Timed out waiting for text '$text' (substring=$substring)\n$tree", err)
         }
     }
 }

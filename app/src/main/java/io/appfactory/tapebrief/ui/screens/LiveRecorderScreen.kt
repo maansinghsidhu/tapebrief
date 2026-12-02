@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -33,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,9 +60,10 @@ fun LiveRecorderScreen(
     onTogglePause: () -> Unit,
     onStopAndSave: () -> Unit,
     modifier: Modifier = Modifier,
+    hapticsEnabled: Boolean = true,
 ) {
     val haptic = LocalHapticFeedback.current
-    var showBookmarkDialog by remember { mutableStateOf(false) }
+    var showBookmarkDialog by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -82,16 +83,16 @@ fun LiveRecorderScreen(
             LiveTransportDock(
                 paused = state.paused,
                 onQuickBookmark = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onDropBookmark(null)
                 },
                 onNamedBookmark = { showBookmarkDialog = true },
                 onTogglePause = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onTogglePause()
                 },
                 onStopAndSave = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onStopAndSave()
                 },
             )
@@ -103,7 +104,7 @@ fun LiveRecorderScreen(
             positionMs = state.elapsedMs,
             onDismiss = { showBookmarkDialog = false },
             onSave = { label ->
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onDropBookmark(label)
                 showBookmarkDialog = false
             },
@@ -232,7 +233,7 @@ private fun LiveTransportDock(
         ) {
             OutlinedButton(
                 onClick = onQuickBookmark,
-                modifier = Modifier.weight(1f).height(52.dp),
+                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 52.dp),
             ) {
                 Icon(Icons.Rounded.BookmarkAdd, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
@@ -240,7 +241,7 @@ private fun LiveTransportDock(
             }
             OutlinedButton(
                 onClick = onNamedBookmark,
-                modifier = Modifier.height(52.dp),
+                modifier = Modifier.defaultMinSize(minHeight = 52.dp),
             ) {
                 Text("Label")
             }
@@ -251,7 +252,7 @@ private fun LiveTransportDock(
         ) {
             OutlinedButton(
                 onClick = onTogglePause,
-                modifier = Modifier.weight(1f).height(54.dp),
+                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 54.dp),
             ) {
                 Icon(
                     imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
@@ -263,7 +264,7 @@ private fun LiveTransportDock(
             val extras = io.appfactory.tapebrief.ui.theme.LocalStudioExtras.current
             Button(
                 onClick = onStopAndSave,
-                modifier = Modifier.weight(1.3f).height(54.dp),
+                modifier = Modifier.weight(1.3f).defaultMinSize(minHeight = 54.dp),
                 colors =
                 ButtonDefaults.buttonColors(
                     containerColor = extras.recLamp,

@@ -12,6 +12,7 @@ class PlatformAccountAuthRepository : AccountAuthRepository {
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
     override val isFirebaseConfigured: Boolean = false
+    override val supportsEmailPasswordAuth: Boolean = false
 
     override suspend fun signIn(activity: Activity?): Result<AccountState.SignedIn> {
         val local =
@@ -24,6 +25,13 @@ class PlatformAccountAuthRepository : AccountAuthRepository {
             )
         _accountState.value = local
         return Result.success(local)
+    }
+
+    override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): Result<Unit> {
+        val uid = (_accountState.value as? AccountState.SignedIn)?.uid ?: "foss-local"
+        return onDeleteCloudData(uid).map {
+            _accountState.value = AccountState.SignedOut
+        }
     }
 
     override suspend fun signOut() {

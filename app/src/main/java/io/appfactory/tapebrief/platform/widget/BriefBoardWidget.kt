@@ -221,15 +221,14 @@ class BriefBoardWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 object BriefBoardWidgetUpdater {
+    @Suppress("TooGenericExceptionCaught") // Glance updateAll may throw varied host/binder exceptions under Robolectric
     suspend fun refreshAll(context: Context) {
         try {
             BriefBoardWidget().updateAll(context.applicationContext)
-        } catch (_: IllegalStateException) {
-            // Safe no-op in Robolectric / headless unit tests
-        } catch (_: IllegalArgumentException) {
-            // Host widget provider unavailable
-        } catch (_: SecurityException) {
-            // Launcher widget permission restricted
+        } catch (ce: kotlinx.coroutines.CancellationException) {
+            throw ce
+        } catch (_: Exception) {
+            // Safe no-op in Robolectric, headless unit tests, or restricted widget hosts
         }
     }
 }

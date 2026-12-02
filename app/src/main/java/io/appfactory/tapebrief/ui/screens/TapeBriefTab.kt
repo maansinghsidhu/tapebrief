@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.domain.model.ActionItem
 import io.appfactory.tapebrief.domain.model.Flashcard
@@ -122,7 +125,7 @@ private fun ProBriefPreviewGate(onEnableProPreview: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(14.dp))
-            Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
                 Text("Enable Pro Preview (Free)")
             }
         }
@@ -138,19 +141,31 @@ private fun BriefHeaderControls(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Button(onClick = onGenerateBrief, enabled = !isBriefBusy && hasTranscript, modifier = Modifier.height(48.dp)) {
+        Button(
+            onClick = onGenerateBrief,
+            enabled = !isBriefBusy && hasTranscript,
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+        ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (brief == null) "Generate Brief" else "Regenerate")
+            Text(
+                text = if (brief == null) "Generate Brief" else "Regenerate",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         brief?.let {
             Text(
                 text = it.engineLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -191,7 +206,7 @@ private fun ActionItemsSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BriefSectionHeading("Action items")
-        OutlinedButton(onClick = onExportIcs, modifier = Modifier.height(40.dp)) {
+        OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Export .ics")

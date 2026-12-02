@@ -81,7 +81,8 @@ class RecorderService : Service() {
         val benchKey = intent.getStringExtra(EXTRA_BENCH_KEY) ?: DemoScripts.lecture.key
         val title = resolveTitle(intent.getStringExtra(EXTRA_TITLE), kind, isBench)
 
-        if (!isBench && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
+        if (!isBench &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             container.recordingSession.fail("Microphone permission is required to record.")

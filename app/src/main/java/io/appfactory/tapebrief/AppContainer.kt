@@ -7,12 +7,14 @@ import io.appfactory.tapebrief.data.preferences.UserPreferencesRepository
 import io.appfactory.tapebrief.data.repository.BriefRepository
 import io.appfactory.tapebrief.data.repository.DemoBenchSeeder
 import io.appfactory.tapebrief.data.repository.RecordingStore
+import io.appfactory.tapebrief.data.repository.StudioBackupRepository
 import io.appfactory.tapebrief.data.repository.TapeRepository
 import io.appfactory.tapebrief.data.repository.VaultSearchRepository
 import io.appfactory.tapebrief.domain.brief.BriefGenerator
 import io.appfactory.tapebrief.domain.search.SemanticVault
 import io.appfactory.tapebrief.platform.AccountAuthRepository
 import io.appfactory.tapebrief.platform.ByokBriefConfigRepository
+import io.appfactory.tapebrief.platform.CloudSyncRepository
 import io.appfactory.tapebrief.platform.EntitlementRepository
 import io.appfactory.tapebrief.platform.LocalPreviewEntitlementRepository
 import io.appfactory.tapebrief.platform.PlatformProviders
@@ -72,6 +74,12 @@ class AppContainer(
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         PlatformProviders.createAccountAuthRepository(appContext)
+    }
+    val cloudSyncRepository: CloudSyncRepository by lazy {
+        PlatformProviders.createCloudSyncRepository(appContext)
+    }
+    val studioBackupRepository: StudioBackupRepository by lazy {
+        StudioBackupRepository(database = database)
     }
     val modelStore: ModelStore by lazy { ModelStore(appContext) }
     val recordingSession: RecordingSession by lazy { RecordingSession() }

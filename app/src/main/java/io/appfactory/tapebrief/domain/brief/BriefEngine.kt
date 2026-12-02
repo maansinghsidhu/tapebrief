@@ -201,7 +201,8 @@ object ChapterSegmenter {
         val minGap = maxOf(MIN_CHAPTER_MS, duration / MAX_CHAPTERS)
         val boundaries = mutableListOf(0)
         segments.forEachIndexed { index, seg ->
-            if (index > 0 && cue.containsMatchIn(seg.text.take(CUE_WINDOW)) &&
+            if (index > 0 &&
+                cue.containsMatchIn(seg.text.take(CUE_WINDOW)) &&
                 seg.startMs - segments[boundaries.last()].startMs >= minGap
             ) {
                 boundaries += index

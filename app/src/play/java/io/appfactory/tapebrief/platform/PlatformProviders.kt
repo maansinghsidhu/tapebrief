@@ -8,6 +8,9 @@ object PlatformProviders {
     fun createAccountAuthRepository(context: Context): AccountAuthRepository =
         PlatformAccountAuthRepository(context.applicationContext)
 
+    fun createCloudSyncRepository(context: Context): CloudSyncRepository =
+        PlatformCloudSyncRepository(context.applicationContext)
+
     fun createByokBriefConfigRepository(context: Context): ByokBriefConfigRepository =
         PlayByokBriefConfigRepository(context.applicationContext)
 

@@ -8,6 +8,9 @@ object PlatformProviders {
     fun createAccountAuthRepository(@Suppress("UNUSED_PARAMETER") context: Context): AccountAuthRepository =
         PlatformAccountAuthRepository()
 
+    fun createCloudSyncRepository(@Suppress("UNUSED_PARAMETER") context: Context): CloudSyncRepository =
+        PlatformCloudSyncRepository()
+
     fun createByokBriefConfigRepository(@Suppress("UNUSED_PARAMETER") context: Context): ByokBriefConfigRepository =
         NoOpByokBriefConfigRepository()
 

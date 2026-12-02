@@ -57,6 +57,7 @@ fun WaveformScrubber(
     showSilenceMask: Boolean,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    hapticsEnabled: Boolean = true,
     height: Dp = 84.dp,
 ) {
     val extras = LocalStudioExtras.current
@@ -107,6 +108,7 @@ fun WaveformScrubber(
                 bookmarks = bookmarks,
                 detentThresholdMs = detentThresholdMs,
                 haptic = haptic,
+                hapticsEnabled = hapticsEnabled,
                 onSeek = onSeek,
                 onDragState = { active, pos ->
                     dragging = active
@@ -161,12 +163,14 @@ private fun Modifier.scrubberPointerInput(
     bookmarks: List<Bookmark>,
     detentThresholdMs: Long,
     haptic: HapticFeedback,
+    hapticsEnabled: Boolean,
     onSeek: (Long) -> Unit,
     onDragState: (Boolean, Long) -> Unit,
 ): Modifier {
     val latestDuration by rememberUpdatedState(safeDuration)
     val latestBookmarks by rememberUpdatedState(bookmarks)
     val latestOnSeek by rememberUpdatedState(onSeek)
+    val latestHapticsEnabled by rememberUpdatedState(hapticsEnabled)
     var lastDetentId by remember { mutableLongStateOf(-1L) }
 
     return pointerInput(safeDuration, bookmarks) {
@@ -175,7 +179,9 @@ private fun Modifier.scrubberPointerInput(
             val target = (ratio * latestDuration).toLong()
             val snapped = snapBookmark(target, latestBookmarks, detentThresholdMs)
             if (snapped != null) {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (latestHapticsEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
                 latestOnSeek(snapped.positionMs)
             } else {
                 latestOnSeek(target)
@@ -198,7 +204,9 @@ private fun Modifier.scrubberPointerInput(
                 val hit = snapBookmark(latestPos, latestBookmarks, detentThresholdMs)
                 if (hit != null && hit.id != lastDetentId) {
                     lastDetentId = hit.id
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (latestHapticsEnabled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
                 } else if (hit == null) {
                     lastDetentId = -1L
                 }
@@ -206,7 +214,9 @@ private fun Modifier.scrubberPointerInput(
             },
             onDragEnd = {
                 onDragState(false, latestPos)
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                if (latestHapticsEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
                 snapBookmark(latestPos, latestBookmarks, detentThresholdMs)?.let { latestOnSeek(it.positionMs) }
             },
             onDragCancel = { onDragState(false, latestPos) },

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,7 +87,7 @@ fun DeckScreen(
     onDismissRecovered: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var searchVisible by remember { mutableStateOf(false) }
+    var searchVisible by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         DeckTopHeader(
@@ -321,19 +323,19 @@ private fun EmptyDeckBench(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         ReelToReelIllustration()
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Nothing listens unless you press REC.",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text =
             "Crash-safe 5-second disk flushes, offline speech transcription, " +
@@ -342,12 +344,12 @@ private fun EmptyDeckBench(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(18.dp))
         val extras = LocalStudioExtras.current
         Button(
             onClick = onRecordClick,
             enabled = !isBusy,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp),
             colors =
             ButtonDefaults.buttonColors(
                 containerColor = extras.recLamp,
@@ -362,17 +364,17 @@ private fun EmptyDeckBench(
         OutlinedButton(
             onClick = onLoadDemoBench,
             enabled = !isBusy,
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text("Load demo lecture & meeting", style = MaterialTheme.typography.labelLarge)
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         TextButton(
             onClick = onImportAudio,
             enabled = !isBusy,
-            modifier = Modifier.height(48.dp),
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
         ) {
             Icon(Icons.Rounded.FileOpen, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
@@ -597,12 +599,13 @@ fun TapeStatusPill(status: TapeStatus) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StartRecordingSheet(
+    defaultKind: TapeKind = TapeKind.MEMO,
     onDismiss: () -> Unit,
     onStartMicRecording: (TapeKind, String) -> Unit,
     onStartBenchRecording: (TapeKind, String, String) -> Unit,
 ) {
-    var selectedKind by remember { mutableStateOf(TapeKind.MEMO) }
-    var customTitle by remember { mutableStateOf("") }
+    var selectedKind by rememberSaveable(defaultKind) { mutableStateOf(defaultKind) }
+    var customTitle by rememberSaveable { mutableStateOf("") }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -618,12 +621,15 @@ fun StartRecordingSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 TapeKind.entries.forEach { kind ->
                     FilterChip(
                         selected = selectedKind == kind,
                         onClick = { selectedKind = kind },
-                        label = { Text(kind.label) },
+                        label = { Text(kind.label, maxLines = 1) },
                     )
                 }
             }
@@ -637,7 +643,7 @@ fun StartRecordingSheet(
             val extras = LocalStudioExtras.current
             Button(
                 onClick = { onStartMicRecording(selectedKind, customTitle) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp),
                 colors =
                 ButtonDefaults.buttonColors(
                     containerColor = extras.recLamp,
@@ -656,7 +662,7 @@ fun StartRecordingSheet(
                 }
             OutlinedButton(
                 onClick = { onStartBenchRecording(selectedKind, customTitle, benchKey) },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
                 Text("Record Demo Bench Signal (No Mic)")
             }

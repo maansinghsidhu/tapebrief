@@ -1,4 +1,5 @@
 import com.diffplug.spotless.LineEnding
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import java.util.Properties
 
 plugins {
@@ -47,7 +48,7 @@ android {
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
+                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: "tapebrief-a4gqx"}\"",
             )
             buildConfigField(
                 "String",
@@ -104,6 +105,14 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+            all {
+                it.testLogging {
+                    events("failed")
+                    exceptionFormat = TestExceptionFormat.FULL
+                    showCauses = true
+                    showStackTraces = true
+                }
+            }
         }
     }
 
@@ -172,13 +181,15 @@ dependencies {
         artifact { type = "aar" }
     }
 
-    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth
+    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth & Firestore
     "playImplementation"(libs.androidx.credentials)
     "playImplementation"(libs.androidx.credentials.play.services.auth)
     "playImplementation"(libs.google.identity.googleid)
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.auth)
+    "playImplementation"(libs.firebase.firestore)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
+    "playImplementation"(libs.guava.android)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
@@ -192,7 +203,8 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
 }
 
-if (file("src/play/google-services.json").exists()) {
+val hasPlayTask = gradle.startParameter.taskNames.any { it.contains("play", ignoreCase = true) }
+if (file("src/play/google-services.json").exists() && hasPlayTask) {
     apply(plugin = "com.google.gms.google-services")
     tasks.configureEach {
         if (name.contains("Foss", ignoreCase = true) && name.contains("GoogleServices", ignoreCase = true)) {

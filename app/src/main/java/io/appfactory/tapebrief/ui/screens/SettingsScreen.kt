@@ -2,16 +2,15 @@ package io.appfactory.tapebrief.ui.screens
 
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -19,54 +18,128 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.appfactory.tapebrief.BuildConfig
 import io.appfactory.tapebrief.data.preferences.StudioThemeMode
+import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.stt.RamTierAdvisor
 import io.appfactory.tapebrief.domain.stt.SpeechModelSpec
 import io.appfactory.tapebrief.platform.AccountState
 import io.appfactory.tapebrief.platform.AppTier
-import io.appfactory.tapebrief.platform.DistributionInfo
-import io.appfactory.tapebrief.ui.components.ProBrassCard
+import io.appfactory.tapebrief.ui.StudioPolicyDocument
 import io.appfactory.tapebrief.ui.components.StudioHairlineDivider
 import io.appfactory.tapebrief.ui.theme.StudioMonoText
 import io.appfactory.tapebrief.ui.viewmodels.ModelAction
 import io.appfactory.tapebrief.ui.viewmodels.SettingsUiState
+import io.appfactory.tapebrief.ui.viewmodels.StudioPreferencePatch
 
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
     onSetPreviewTier: (AppTier) -> Unit,
-    onUpdatePreference: (
-        themeMode: StudioThemeMode?,
-        dynamicColor: Boolean?,
-        skipSilence: Boolean?,
-        overnightQueue: Boolean?,
-        autoTranscribe: Boolean?,
-    ) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onModelAction: (SpeechModelSpec, ModelAction) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
-    onSignIn: (Activity?) -> Unit,
+    onSyncNow: () -> Unit,
+    onRestoreCloud: () -> Unit,
     onSignOut: () -> Unit,
+    onRequestAccountDeletion: () -> Unit,
+    onReauthGoogleAndDelete: (Activity?) -> Unit,
+    onReauthPasswordAndDelete: (String) -> Unit,
+    onDismissRecentLoginPrompt: () -> Unit,
+    onExportLocalBackup: () -> Unit,
+    onClearTemporaryCache: () -> Unit,
     onUpdateByok: (Boolean?, String?) -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activity = LocalContext.current as? Activity
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteAccountStep by rememberSaveable { mutableIntStateOf(0) }
+    var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
 
+    SettingsScrollableColumn(
+        state = state,
+        onOpenAuth = onOpenAuth,
+        onOpenSubscription = onOpenSubscription,
+        onSetPreviewTier = onSetPreviewTier,
+        onUpdatePreference = onUpdatePreference,
+        onModelAction = onModelAction,
+        onProcessQueuedNow = onProcessQueuedNow,
+        onLoadDemoBench = onLoadDemoBench,
+        onSyncNow = onSyncNow,
+        onRestoreCloud = onRestoreCloud,
+        onRequestSignOut = { showLogoutDialog = true },
+        onRequestDeleteAccount = { deleteAccountStep = 1 },
+        onExportLocalBackup = onExportLocalBackup,
+        onRequestClearCache = { showClearCacheDialog = true },
+        onUpdateByok = onUpdateByok,
+        onOpenPolicyDocument = onOpenPolicyDocument,
+        modifier = modifier,
+    )
+
+    SettingsConfirmationDialogs(
+        state = state,
+        showLogoutDialog = showLogoutDialog,
+        deleteAccountStep = deleteAccountStep,
+        showClearCacheDialog = showClearCacheDialog,
+        onDismissLogout = { showLogoutDialog = false },
+        onConfirmLogout = {
+            showLogoutDialog = false
+            onSignOut()
+        },
+        onDismissDelete = { deleteAccountStep = 0 },
+        onProceedDeleteStepTwo = { deleteAccountStep = 2 },
+        onConfirmDelete = {
+            deleteAccountStep = 0
+            onRequestAccountDeletion()
+        },
+        onDismissRecentLogin = onDismissRecentLoginPrompt,
+        onVerifyWithGoogle = { onReauthGoogleAndDelete(activity) },
+        onVerifyWithPassword = onReauthPasswordAndDelete,
+        onDismissClearCache = { showClearCacheDialog = false },
+        onConfirmClearCache = {
+            showClearCacheDialog = false
+            onClearTemporaryCache()
+        },
+    )
+}
+
+@Composable
+private fun SettingsScrollableColumn(
+    state: SettingsUiState,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onSetPreviewTier: (AppTier) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
+    onModelAction: (SpeechModelSpec, ModelAction) -> Unit,
+    onProcessQueuedNow: () -> Unit,
+    onLoadDemoBench: () -> Unit,
+    onSyncNow: () -> Unit,
+    onRestoreCloud: () -> Unit,
+    onRequestSignOut: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
+    onExportLocalBackup: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onUpdateByok: (Boolean?, String?) -> Unit,
+    onOpenPolicyDocument: (StudioPolicyDocument) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier =
         modifier
@@ -78,67 +151,93 @@ fun SettingsScreen(
     ) {
         Text("Studio Settings", style = MaterialTheme.typography.headlineLarge)
 
-        ProPreviewSwitcherCard(
-            tier = state.tier,
-            sourceLabel = state.entitlementSource.name,
-            onToggle = { enabled -> onSetPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE) },
-        )
-
-        SpeechModelHubSection(
+        SettingsAccountAndSyncCard(
             state = state,
-            onModelAction = onModelAction,
+            onOpenAuth = onOpenAuth,
+            onSyncNow = onSyncNow,
+            onRestoreCloud = onRestoreCloud,
+            onRequestSignOut = onRequestSignOut,
+            onRequestDeleteAccount = onRequestDeleteAccount,
+            onExportLocalBackup = onExportLocalBackup,
         )
 
-        BatchAndPlaybackSection(
+        SubscriptionSummaryCard(tier = state.tier, onManagePlan = onOpenSubscription)
+
+        SpeechModelHubSection(state = state, onModelAction = onModelAction)
+
+        StudioPreferencesSection(
             state = state,
             onUpdatePreference = onUpdatePreference,
             onProcessQueuedNow = onProcessQueuedNow,
             onLoadDemoBench = onLoadDemoBench,
         )
 
-        AppearanceSection(
-            state = state,
-            onUpdatePreference = onUpdatePreference,
+        DataAndPrivacySection(
+            onExportBackup = onExportLocalBackup,
+            onRequestClearCache = onRequestClearCache,
+            onOpenPrivacy = { onOpenPolicyDocument(StudioPolicyDocument.PRIVACY) },
+            onOpenTerms = { onOpenPolicyDocument(StudioPolicyDocument.TERMS) },
         )
 
-        AccountAndByokSection(
+        AboutAndGrowthSection(
             state = state,
-            onSignIn = { onSignIn(activity) },
-            onSignOut = onSignOut,
+            onOpenLicenses = { onOpenPolicyDocument(StudioPolicyDocument.LICENSES) },
             onUpdateByok = onUpdateByok,
+        )
+
+        DeveloperPreviewSection(
+            tier = state.tier,
+            sourceLabel = state.entitlementSource.name,
+            onTogglePreview = { enabled -> onSetPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE) },
         )
     }
 }
 
 @Composable
-private fun ProPreviewSwitcherCard(tier: AppTier, sourceLabel: String, onToggle: (Boolean) -> Unit) {
-    ProBrassCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Pro Studio Preview", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    text = "Billing live: ${BuildConfig.BILLING_ENABLED} · $sourceLabel",
-                    style = StudioMonoText.metric,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = tier == AppTier.PRO,
-                onCheckedChange = onToggle,
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text =
-            "Free: unlimited 5s crash-safe recording, Vosk/Whisper transcription, FTS search, " +
-                "silence skip, and MD/SRT/TXT/WAV export.\n" +
-                "Pro: AI Briefs (.ics, chapters, flashcards), Voice Vault Q&A, and overnight batching.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun SettingsConfirmationDialogs(
+    state: SettingsUiState,
+    showLogoutDialog: Boolean,
+    deleteAccountStep: Int,
+    showClearCacheDialog: Boolean,
+    onDismissLogout: () -> Unit,
+    onConfirmLogout: () -> Unit,
+    onDismissDelete: () -> Unit,
+    onProceedDeleteStepTwo: () -> Unit,
+    onConfirmDelete: () -> Unit,
+    onDismissRecentLogin: () -> Unit,
+    onVerifyWithGoogle: () -> Unit,
+    onVerifyWithPassword: (String) -> Unit,
+    onDismissClearCache: () -> Unit,
+    onConfirmClearCache: () -> Unit,
+) {
+    if (showLogoutDialog) {
+        LogoutConfirmationDialog(
+            onDismiss = onDismissLogout,
+            onConfirmLogout = onConfirmLogout,
+        )
+    }
+    if (deleteAccountStep in 1..2) {
+        DeleteAccountStepDialog(
+            step = deleteAccountStep,
+            onDismiss = onDismissDelete,
+            onProceedStepTwo = onProceedDeleteStepTwo,
+            onConfirmDelete = onConfirmDelete,
+        )
+    }
+    if (state.requiresRecentLoginForDelete) {
+        ReauthenticateForDeletionDialog(
+            account = state.accountState as? AccountState.SignedIn,
+            errorMessage = state.authError,
+            isBusy = state.isAuthBusy,
+            onDismiss = onDismissRecentLogin,
+            onVerifyWithGoogle = onVerifyWithGoogle,
+            onVerifyWithPassword = onVerifyWithPassword,
+        )
+    }
+    if (showClearCacheDialog) {
+        ClearCacheConfirmationDialog(
+            onDismiss = onDismissClearCache,
+            onConfirmClear = onConfirmClearCache,
         )
     }
 }
@@ -211,7 +310,12 @@ private fun ModelSpecRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(spec.displayName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = spec.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Text(
                         text = "${spec.family.label} · ${spec.sizeMb} MB · ${spec.tier.label}",
                         style = StudioMonoText.metric,
@@ -282,9 +386,9 @@ private fun ModelSpecActionsRow(
 }
 
 @Composable
-private fun BatchAndPlaybackSection(
+private fun StudioPreferencesSection(
     state: SettingsUiState,
-    onUpdatePreference: (StudioThemeMode?, Boolean?, Boolean?, Boolean?, Boolean?) -> Unit,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
 ) {
@@ -294,178 +398,109 @@ private fun BatchAndPlaybackSection(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Transcription & Playback", style = MaterialTheme.typography.titleMedium)
-            ToggleSettingRow(
-                title = "Auto-transcribe finished recordings",
-                subtitle = "Runs offline speech recognition immediately after Stop & Save",
-                checked = state.preferences.autoTranscribe,
-                onCheckedChange = { onUpdatePreference(null, null, null, null, it) },
-            )
+            Text("Studio Preferences", style = MaterialTheme.typography.titleMedium)
+            ThemeAndCategoryPreferences(state = state, onUpdatePreference = onUpdatePreference)
             StudioHairlineDivider()
-            ToggleSettingRow(
-                title = "Overnight charging-only batch queue (Pro)",
-                subtitle = "Defers transcription until device is charging & idle (${state.queuedCount} queued)",
-                checked = state.preferences.overnightQueue,
-                enabled = state.tier == AppTier.PRO,
-                onCheckedChange = { onUpdatePreference(null, null, null, it, null) },
+            PlaybackAndQueuePreferences(
+                state = state,
+                onUpdatePreference = onUpdatePreference,
+                onProcessQueuedNow = onProcessQueuedNow,
+                onLoadDemoBench = onLoadDemoBench,
             )
-            if (state.queuedCount > 0) {
-                OutlinedButton(onClick = onProcessQueuedNow, modifier = Modifier.fillMaxWidth()) {
-                    Text("Process ${state.queuedCount} Queued Tape(s) Now")
-                }
-            }
-            StudioHairlineDivider()
-            ToggleSettingRow(
-                title = "Skip silence by default",
-                subtitle = "Jumps over pauses longer than 1.2 s during playback",
-                checked = state.preferences.skipSilence,
-                onCheckedChange = { onUpdatePreference(null, null, it, null, null) },
-            )
-            StudioHairlineDivider()
-            OutlinedButton(onClick = onLoadDemoBench, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text("Load Demo Lecture, Meeting & Memo")
-            }
         }
     }
 }
 
 @Composable
-private fun AppearanceSection(
-    state: SettingsUiState,
-    onUpdatePreference: (StudioThemeMode?, Boolean?, Boolean?, Boolean?, Boolean?) -> Unit,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+private fun ThemeAndCategoryPreferences(state: SettingsUiState, onUpdatePreference: (StudioPreferencePatch) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Studio Appearance", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StudioThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = state.preferences.themeMode == mode,
-                        onClick = { onUpdatePreference(mode, null, null, null, null) },
-                        label = { Text(mode.label) },
-                    )
-                }
-            }
-            ToggleSettingRow(
-                title = "Material You dynamic colors",
-                subtitle = "Off by default to preserve Analog Tape Obsidian + Vermilion identity",
-                checked = state.preferences.dynamicColor,
-                onCheckedChange = { onUpdatePreference(null, it, null, null, null) },
+        StudioThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = state.preferences.themeMode == mode,
+                onClick = { onUpdatePreference(StudioPreferencePatch(themeMode = mode)) },
+                label = { Text(mode.label, maxLines = 1) },
             )
         }
     }
-}
-
-@Composable
-private fun AccountAndByokSection(
-    state: SettingsUiState,
-    onSignIn: () -> Unit,
-    onSignOut: () -> Unit,
-    onUpdateByok: (Boolean?, String?) -> Unit,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ToggleSettingRow(
+        title = "Material You dynamic colors",
+        subtitle = "Off by default to preserve Analog Tape Obsidian + Vermilion identity",
+        checked = state.preferences.dynamicColor,
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(dynamicColor = it)) },
+    )
+    StudioHairlineDivider()
+    Text("Default recording category", style = MaterialTheme.typography.bodyLarge)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Privacy, Sync & Flavor", style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = "Distribution: ${DistributionInfo.CHANNEL}",
-                style = StudioMonoText.metric,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        TapeKind.entries.forEach { kind ->
+            FilterChip(
+                selected = state.preferences.defaultKind == kind,
+                onClick = { onUpdatePreference(StudioPreferencePatch(defaultKind = kind)) },
+                label = { Text(kind.label, maxLines = 1) },
             )
-            if (DistributionInfo.IS_FOSS) {
-                Text(
-                    text =
-                    "100% Open-Source FOSS build: zero Google Play Services, zero Firebase, " +
-                        "zero analytics. Network is used solely when you trigger a speech model download.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    text =
-                    if (state.isFirebaseConfigured) {
-                        "Firebase Google Sign-In ready (optional; core studio stays 100% offline)."
-                    } else {
-                        "Local Preview sign-in mode active until Firebase config is initialized."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            when (val acct = state.accountState) {
-                AccountState.SignedOut -> {
-                    OutlinedButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text(if (DistributionInfo.IS_FOSS) "Sign in (Local Profile)" else "Sign in with Google")
-                    }
-                }
-                is AccountState.SignedIn -> {
-                    Text(
-                        text = "${acct.displayName} (${acct.email}) · ${acct.provider}",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text("Sign out")
-                    }
-                }
-            }
-
-            if (state.byokSupported) {
-                ByokGeminiCard(
-                    enabled = state.byokEnabled,
-                    hasKey = state.byokHasKey,
-                    onUpdateByok = onUpdateByok,
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun ByokGeminiCard(enabled: Boolean, hasKey: Boolean, onUpdateByok: (Boolean?, String?) -> Unit) {
-    var apiKeyInput by remember { mutableStateOf("") }
+private fun PlaybackAndQueuePreferences(
+    state: SettingsUiState,
+    onUpdatePreference: (StudioPreferencePatch) -> Unit,
+    onProcessQueuedNow: () -> Unit,
+    onLoadDemoBench: () -> Unit,
+) {
+    ToggleSettingRow(
+        title = "Auto-transcribe finished recordings",
+        subtitle = "Runs offline speech recognition immediately after Stop & Save",
+        checked = state.preferences.autoTranscribe,
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(autoTranscribe = it)) },
+    )
     StudioHairlineDivider()
     ToggleSettingRow(
-        title = "Optional BYOK Gemini brief refinement",
-        subtitle =
-        if (hasKey) {
-            "API key saved locally for Play brief synthesis"
-        } else {
-            "Optional on Play flavor; falls back to local engine offline"
-        },
-        checked = enabled,
-        onCheckedChange = { onUpdateByok(it, null) },
+        title = "Overnight charging-only batch queue (Pro)",
+        subtitle = "Defers transcription until device is charging & idle (${state.queuedCount} queued)",
+        checked = state.preferences.overnightQueue,
+        enabled = state.tier == AppTier.PRO,
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(overnightQueue = it)) },
     )
-    OutlinedTextField(
-        value = apiKeyInput,
-        onValueChange = { apiKeyInput = it },
-        label = { Text("Gemini API key (optional)") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = {
-                onUpdateByok(null, apiKeyInput)
-                apiKeyInput = ""
-            },
-            enabled = apiKeyInput.isNotBlank(),
-        ) { Text("Save Key") }
-        if (hasKey) {
-            TextButton(onClick = { onUpdateByok(false, "") }) { Text("Clear Key") }
+    if (state.queuedCount > 0) {
+        OutlinedButton(
+            onClick = onProcessQueuedNow,
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+        ) {
+            Text("Process ${state.queuedCount} Queued Tape(s) Now")
         }
+    }
+    StudioHairlineDivider()
+    ToggleSettingRow(
+        title = "Skip silence by default",
+        subtitle = "Jumps over pauses longer than 1.2 s during playback",
+        checked = state.preferences.skipSilence,
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(skipSilence = it)) },
+    )
+    StudioHairlineDivider()
+    ToggleSettingRow(
+        title = "Tactile waveform & bookmark haptics",
+        subtitle = "Bookmark detent ticks and REC transport confirmation",
+        checked = state.preferences.hapticsEnabled,
+        onCheckedChange = { onUpdatePreference(StudioPreferencePatch(hapticsEnabled = it)) },
+    )
+    StudioHairlineDivider()
+    OutlinedButton(
+        onClick = onLoadDemoBench,
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+    ) {
+        Text("Load Demo Lecture, Meeting & Memo")
     }
 }
 
 @Composable
-private fun ToggleSettingRow(
+fun ToggleSettingRow(
     title: String,
     subtitle: String,
     checked: Boolean,
