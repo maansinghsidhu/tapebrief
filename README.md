@@ -1,14 +1,19 @@
 # TapeBrief: Offline Voice Text
 
+![TapeBrief Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 > **Crash-safe offline voice-to-text recorder and local AI brief studio — zero ads, zero minute caps, zero login wall.**
 
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
+[![App Website](https://img.shields.io/badge/Website-TapeBrief-0F766E?logo=googlechrome&logoColor=white)](https://maansinghsidhu.github.io/northfield-software-ltd/apps/tapebrief.html)
 [![Google Play](https://img.shields.io/badge/Google%20Play-TapeBrief-E84A27?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.appfactory.tapebrief)
 [![F-Droid](https://img.shields.io/badge/F--Droid-TapeBrief-1976D2?logo=fdroid&logoColor=white)](https://f-droid.org/packages/io.appfactory.tapebrief/)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-TapeBrief-7FB7A6?logo=android&logoColor=111317)](https://apt.izzysoft.de/fdroid/index/apk/io.appfactory.tapebrief)
 [![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-1D2128?logo=github&logoColor=white)](https://github.com/maansinghsidhu/tapebrief/releases)
 [![License](https://img.shields.io/badge/License-Apache%202.0-D9B26F.svg)](LICENSE)
+
+Explore the [TapeBrief App Page](https://maansinghsidhu.github.io/northfield-software-ltd/apps/tapebrief.html) or download the latest signed FOSS APK from [GitHub Releases](https://github.com/maansinghsidhu/tapebrief/releases).
 
 TapeBrief is a native Kotlin + Jetpack Compose Android app engineered around an **Analog Tape & Precision Studio** design identity (`io.appfactory.tapebrief`). Built for lectures, meetings, interviews, and quiet late-night memos, it captures audio reliably via a foreground service that flushes to disk every 5 seconds, transcribes completely on-device, and distills long recordings into structured briefs without cloud uploads or subscriptions.
 

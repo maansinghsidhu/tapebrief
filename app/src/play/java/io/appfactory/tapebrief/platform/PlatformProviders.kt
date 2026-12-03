@@ -17,4 +17,6 @@ object PlatformProviders {
     fun createBriefGenerator(byokConfig: ByokBriefConfigRepository): BriefGenerator =
         (byokConfig as? PlayByokBriefConfigRepository)?.let { PlayBriefGenerator(it) }
             ?: OnDeviceBriefEngine()
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

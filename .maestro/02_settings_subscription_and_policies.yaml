@@ -12,12 +12,14 @@ appId: io.appfactory.tapebrief
 - assertVisible: "Studio Settings"
 - assertVisible: "Offline Studio & Local Backup"
 - assertVisible: "Plan & Studio Tier"
+- takeScreenshot: 03_studio_settings
 - tapOn: "Compare Tiers & Manage Plan"
 - extendedWaitUntil:
     visible: "Plan & Studio Tier"
     timeout: 5000
 - assertVisible: "Plan & Studio Tier"
 - assertVisible: "Free vs. Pro Studio"
+- takeScreenshot: 04_subscription_tiers
 - scrollUntilVisible:
     element: "Annual Studio"
     direction: DOWN

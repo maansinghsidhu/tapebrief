@@ -16,4 +16,6 @@ object PlatformProviders {
 
     fun createBriefGenerator(@Suppress("UNUSED_PARAMETER") byokConfig: ByokBriefConfigRepository): BriefGenerator =
         OnDeviceBriefEngine()
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

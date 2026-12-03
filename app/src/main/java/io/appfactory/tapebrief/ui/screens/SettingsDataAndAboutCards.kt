@@ -222,6 +222,7 @@ fun AboutAndGrowthSection(
 
 @Composable
 fun DeveloperPreviewSection(tier: AppTier, sourceLabel: String, onTogglePreview: (Boolean) -> Unit) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Surface(
