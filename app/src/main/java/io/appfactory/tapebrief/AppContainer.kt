@@ -16,6 +16,7 @@ import io.appfactory.tapebrief.platform.AccountAuthRepository
 import io.appfactory.tapebrief.platform.ByokBriefConfigRepository
 import io.appfactory.tapebrief.platform.CloudSyncRepository
 import io.appfactory.tapebrief.platform.EntitlementRepository
+import io.appfactory.tapebrief.platform.InAppReviewHelper
 import io.appfactory.tapebrief.platform.LocalPreviewEntitlementRepository
 import io.appfactory.tapebrief.platform.PlatformProviders
 import io.appfactory.tapebrief.platform.audio.AudioImporter
@@ -77,6 +78,9 @@ class AppContainer(
     }
     val cloudSyncRepository: CloudSyncRepository by lazy {
         PlatformProviders.createCloudSyncRepository(appContext)
+    }
+    val inAppReviewHelper: InAppReviewHelper by lazy {
+        PlatformProviders.createInAppReviewHelper()
     }
     val studioBackupRepository: StudioBackupRepository by lazy {
         StudioBackupRepository(database = database)
