@@ -1,0 +1,32 @@
+TapeBrief; dersler, toplantılar, röportajlar ve sessiz gece notları için geliştirilmiş, çökmeye dayanıklı çevrimdışı bir ses-metin stüdyosu ve gizli yapay zeka sesli not kaydedicisidir.
+
+Gelişmiş bir çevrimdışı ses kaydedici ve ders döküm aracı olarak tasarlanan TapeBrief; bulut yüklemesi, hesap veya zorunlu kayıt olmadan uzun kayıtları aranabilir dökümlere ve akıllı özetlere dönüştürür.
+
+Sizi aylık dakika kotalarının arkasına kilitleyen veya telefon yeniden başladığında sesi kaybeden bulut döküm uygulamalarının aksine TapeBrief, arka planda güvenilir biçimde kayıt yapar ve her kelimeyi cihazınızda güvende tutar.
+
+TEMEL ÖZELLİKLER (ÜCRETSİZ VE SINIRSIZ)
+• Çökmeye Dayanıklı Ön Plan Kaydedici: Piliniz bitse veya sistem arka plan görevlerini kapatsa bile iki saatlik bir dersin ya da röportajın kaybolmaması için sesi her 5 saniyede bir diske yazar.
+• Canlı Dalga Biçimi ve Yer İmleri: Akustik dalga biçimini gerçek zamanlı izleyin ve önemli anları işaretlemek için kayıt sırasında zaman damgalı yer imleri bırakın.
+• Dokun-Atla ve Sessizliği Atlama: Seste doğrudan o ana geçmek için dökümdeki herhangi bir satıra dokunun ve sessizlik atlamalı oynatma ile duraklamaları hızla geçin.
+• %100 Cihaz İçi Döküm: Devam ettirilebilir indirmelere sahip RAM katmanlı Model Merkezi üzerinden Vosk (Kaldi) çevrimdışı konuşma modelleri ve isteğe bağlı whisper.cpp modülü ile çalışır. Ağ yalnızca bir model indirmeyi seçtiğinizde kullanılır.
+• Anında Tam Metin Arama: Kaydedilen tüm kasetlerde arama yapın ve eşleşen zaman damgalarına doğrudan atlayın.
+• Açık Dışa Aktarımlar: Dökümleri ve sesi tek dokunuşla Markdown (.md), Altyazı (.srt), düz metin (.txt) veya WAV ses (.wav) olarak dışa aktarın.
+• Demo Ders ve Toplantı Tezgahı: Oynatmayı, döküm eşitlemesini ve özetleri hemen denemek için ilk açılışta yerleşik örnek kayıtları tek dokunuşla yükleyin.
+
+YEREL ANDROID EKSTRALARI
+• Hızlı Ayarlar Kartı ("Anında Özel Not"): Doğrudan bildirim panelinden veya kilit ekranından çökmeye dayanıklı özel kayıt başlatın.
+• Sürekli Bildirim Kontrolleri: Uygulamalar arasında geçiş yapmadan veya kilidi açmadan kayıt sırasında +Yer İmi ekleyin ya da Duraklat/Sürdür kullanın.
+• Glance Ana Ekran Widget'ı: Son özetleri ve bekleyen yapılacak işleri ana ekranınızda tutun.
+• Dokunsal Karanlık Oda Stüdyo Arayüzü: Yüksek kontrastlı tipografi, tablo zaman kodları, uyarlanabilir tablet düzeni ve isteğe bağlı Material You renkleriyle OLED koyu antrasit palet.
+
+PRO STÜDYO ÖZELLİKLERİ
+• Cihaz İçi Yapay Zeka Özetleri: Dökümleri tek dokunuşla yapılandırılmış yönetici özetlerine, ders bölümlerine, anahtar tanım bilgi kartlarına ve .ics takvim dışa aktarımlı son tarihli yapılacak işlere dönüştürün.
+• Yerel Anlamsal Ses Kasası Soru-Cevap: Tüm geçmiş kayıtlarınız hakkında sorular sorun ve tıklanabilir [MM:SS] ses zaman damgası alıntılarına dayalı yanıtlar alın.
+• Gece Toplu Döküm: Uzun kayıtları yalnızca şarjdayken gece döküm sırasına ekleyin.
+• İsteğe Bağlı Şifreli Bulut Yedeği: Google Play üzerinde dökümleri güvenle eşitleyin ve yedekleyin.
+
+GİZLİLİK VE AÇIK KAYNAK SÖZÜ
+• Reklam yok, izleyici yok, analiz yok ve hesap ya da kayıt duvarı yok.
+• Ses yakalama ve döküm cihazınızda %100 çevrimdışı kalır.
+• FOSS sürümü sıfır Google hizmeti ve sıfır tescilli SDK içerir.
+• Apache-2.0 lisansı altında açık kaynaklıdır.

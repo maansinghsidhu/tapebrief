@@ -10,6 +10,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import java.lang.ref.WeakReference
 
 @Dao
 interface TapeDao {
@@ -135,11 +136,31 @@ abstract class TapeDatabase : RoomDatabase() {
     companion object {
         @Volatile private var instance: TapeDatabase? = null
 
-        fun getInstance(context: Context): TapeDatabase = instance ?: synchronized(this) {
-            instance ?: Room
-                .databaseBuilder(context.applicationContext, TapeDatabase::class.java, "tapebrief.db")
-                .build()
-                .also { instance = it }
+        @Volatile private var contextRef: WeakReference<Context>? = null
+
+        fun getInstance(context: Context): TapeDatabase {
+            val appCtx = context.applicationContext
+            val existing = instance
+            if (existing != null && contextRef?.get() === appCtx) {
+                return existing
+            }
+            return synchronized(this) {
+                val cur = instance
+                if (cur != null && contextRef?.get() === appCtx) {
+                    cur
+                } else {
+                    if (cur != null) {
+                        runCatching { cur.close() }
+                    }
+                    Room
+                        .databaseBuilder(appCtx, TapeDatabase::class.java, "tapebrief.db")
+                        .build()
+                        .also {
+                            instance = it
+                            contextRef = WeakReference(appCtx)
+                        }
+                }
+            }
         }
 
         fun inMemory(context: Context): TapeDatabase = Room

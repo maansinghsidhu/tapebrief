@@ -8,12 +8,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.tapebrief.AppContainer
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.data.local.SegmentHit
 import io.appfactory.tapebrief.data.preferences.UserPreferences
 import io.appfactory.tapebrief.domain.demo.DemoScripts
 import io.appfactory.tapebrief.domain.model.Tape
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.model.TapeStatus
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.platform.recorder.RecorderService
 import io.appfactory.tapebrief.platform.recorder.RecordingState
@@ -114,9 +116,10 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
                 container.preferencesRepository.setDemoBenchLoaded(true)
                 BriefBoardWidgetUpdater.refreshAll(container.appContext)
                 ids.firstOrNull()?.let(onOpened)
-                message.value = "Demo lecture, meeting & memo loaded."
+                message.value = AppLocaleManager.getString(container.appContext, R.string.msg_demo_loaded_deck)
             }.onFailure { err ->
-                message.value = err.message ?: "Failed to load demo bench."
+                message.value =
+                    err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_demo_load_failed)
             }
             isBusy.value = false
         }
@@ -135,10 +138,12 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
                         entitlementRepo = container.entitlementRepository,
                     )
                     BriefBoardWidgetUpdater.refreshAll(container.appContext)
-                    message.value = "Audio imported into your local deck."
+                    message.value = AppLocaleManager.getString(container.appContext, R.string.msg_audio_imported)
                     onImported(tapeId)
                 }.onFailure { err ->
-                    message.value = err.message ?: "Could not decode audio file."
+                    message.value =
+                        err.message
+                            ?: AppLocaleManager.getString(container.appContext, R.string.msg_audio_decode_failed)
                 }
             isBusy.value = false
         }
@@ -179,13 +184,14 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val queued = uiState.value.tapes.filter { it.status == TapeStatus.QUEUED }
             if (queued.isEmpty()) {
-                message.value = "No queued tapes waiting."
+                message.value = AppLocaleManager.getString(container.appContext, R.string.msg_no_queued_tapes)
                 return@launch
             }
             queued.forEach { tape ->
                 container.workScheduler.enqueueImmediateTranscription(tape.id, container.recordingStore)
             }
-            message.value = "Started local transcription for ${queued.size} queued tape(s)."
+            message.value =
+                AppLocaleManager.getString(container.appContext, R.string.msg_started_queued_deck, queued.size)
         }
     }
 

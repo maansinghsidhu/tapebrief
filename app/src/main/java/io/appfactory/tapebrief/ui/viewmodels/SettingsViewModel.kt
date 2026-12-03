@@ -1,10 +1,12 @@
 package io.appfactory.tapebrief.ui.viewmodels
 
 import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import io.appfactory.tapebrief.AppContainer
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.data.preferences.StudioThemeMode
 import io.appfactory.tapebrief.data.preferences.UserPreferences
 import io.appfactory.tapebrief.domain.model.TapeKind
@@ -12,6 +14,7 @@ import io.appfactory.tapebrief.domain.model.TapeStatus
 import io.appfactory.tapebrief.domain.stt.ModelCatalog
 import io.appfactory.tapebrief.domain.stt.SpeechModelSpec
 import io.appfactory.tapebrief.platform.AccountState
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.platform.AuthFailureReason
 import io.appfactory.tapebrief.platform.AuthFlowException
@@ -159,9 +162,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             val current = container.entitlementRepository.tier.value
             message.value =
                 if (current == AppTier.PRO) {
-                    "Pro Studio access confirmed."
+                    str(R.string.msg_restore_pro_confirmed)
                 } else {
-                    "No active Play purchase found. You can explore Pro Studio anytime in Preview."
+                    str(R.string.msg_restore_no_purchase)
                 }
         }
     }
@@ -181,18 +184,19 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun handleModelAction(spec: SpeechModelSpec, action: ModelAction) {
         viewModelScope.launch(Dispatchers.IO) {
+            val localizedSpecName = str(spec.displayNameRes)
             when (action) {
                 ModelAction.DOWNLOAD -> {
                     container.workScheduler.enqueueModelDownload(spec.id)
-                    message.value = "Downloading ${spec.displayName} (${spec.sizeMb} MB)…"
+                    message.value = str(R.string.msg_model_downloading, localizedSpecName, spec.sizeMb)
                 }
                 ModelAction.CANCEL -> {
                     container.workScheduler.cancelModelDownload(spec.id)
-                    message.value = "Paused ${spec.displayName}; partial download kept for resume."
+                    message.value = str(R.string.msg_model_paused, localizedSpecName)
                 }
                 ModelAction.ACTIVATE -> {
                     container.preferencesRepository.setActiveModel(spec.id)
-                    message.value = "Active speech model: ${spec.displayName}."
+                    message.value = str(R.string.msg_model_activated, localizedSpecName)
                 }
                 ModelAction.DELETE -> {
                     container.workScheduler.cancelModelDownload(spec.id)
@@ -201,7 +205,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         val fallback = container.modelStore.installed().firstOrNull()?.id
                         container.preferencesRepository.setActiveModel(fallback)
                     }
-                    message.value = "Removed ${spec.displayName}."
+                    message.value = str(R.string.msg_model_removed, localizedSpecName)
                 }
             }
             modelStoreTick.value += 1
@@ -215,7 +219,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 container.workScheduler.enqueueImmediateTranscription(t.id, container.recordingStore)
             }
             message.value =
-                if (tapes.isEmpty()) "No queued tapes waiting." else "Started ${tapes.size} queued tape(s)."
+                if (tapes.isEmpty()) str(R.string.msg_no_queued_tapes) else str(R.string.msg_started_queued, tapes.size)
         }
     }
 
@@ -224,7 +228,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             container.demoBenchSeeder.loadDemoBench()
             container.preferencesRepository.setDemoBenchLoaded(true)
             BriefBoardWidgetUpdater.refreshAll(container.appContext)
-            message.value = "Demo lecture, meeting & memo loaded on Deck."
+            message.value = str(R.string.msg_demo_loaded_settings)
         }
     }
 
@@ -252,9 +256,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             container.accountAuthRepository
                 .sendPasswordReset(email)
                 .onSuccess {
-                    message.value = "Password reset instructions sent to ${email.trim()}."
+                    message.value = str(R.string.msg_password_reset_sent, email.trim())
                 }.onFailure { err ->
-                    authStatus.value = authStatus.value.copy(authError = err.message ?: "Reset failed.")
+                    authStatus.value =
+                        authStatus.value.copy(authError = err.message ?: str(R.string.msg_password_reset_failed))
                 }
             authStatus.value = authStatus.value.copy(isAuthBusy = false)
         }
@@ -268,7 +273,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.accountAuthRepository.signOut()
             container.preferencesRepository.setSyncStatus(0L, null)
-            message.value = "Signed out. Local recordings remain on this device."
+            message.value = str(R.string.msg_signed_out)
         }
     }
 
@@ -298,7 +303,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     container.preferencesRepository.setSyncStatus(outcome.syncedAtMs, outcome.summary)
                     message.value = outcome.summary
                 }.onFailure { err ->
-                    message.value = err.message ?: "Cloud sync could not complete right now."
+                    message.value = err.message ?: str(R.string.msg_sync_failed)
                 }
             authStatus.value = authStatus.value.copy(isSyncBusy = false)
         }
@@ -323,12 +328,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     BriefBoardWidgetUpdater.refreshAll(container.appContext)
                     message.value =
                         if (restored > 0) {
-                            "Restored $restored tape(s) from cloud backup."
+                            str(R.string.msg_restore_tapes, restored)
                         } else {
-                            "Your local studio already matches the latest cloud backup."
+                            str(R.string.msg_restore_up_to_date)
                         }
                 }.onFailure { err ->
-                    message.value = err.message ?: "Could not restore cloud backup."
+                    message.value = err.message ?: str(R.string.msg_restore_failed)
                 }
             authStatus.value = authStatus.value.copy(isSyncBusy = false)
         }
@@ -352,7 +357,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     authStatus.value =
                         authStatus.value.copy(
                             isAuthBusy = false,
-                            authError = err.message ?: "Google verification failed.",
+                            authError = err.message ?: str(R.string.msg_google_verify_failed),
                         )
                 }
         }
@@ -370,7 +375,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     authStatus.value =
                         authStatus.value.copy(
                             isAuthBusy = false,
-                            authError = err.message ?: "Password verification failed.",
+                            authError = err.message ?: str(R.string.msg_password_verify_failed),
                         )
                 }
         }
@@ -393,8 +398,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         }
                     }
             result
-                .onSuccess { message.value = "Prepared TapeBrief JSON backup for export." }
-                .onFailure { err -> message.value = err.message ?: "Backup export failed." }
+                .onSuccess { message.value = str(R.string.msg_backup_prepared) }
+                .onFailure { err -> message.value = err.message ?: str(R.string.msg_backup_failed) }
         }
     }
 
@@ -406,9 +411,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 }
             message.value =
                 if (count > 0) {
-                    "Cleared $count temporary export/cache file(s). Saved tapes untouched."
+                    str(R.string.msg_cache_cleared, count)
                 } else {
-                    "Export cache is already clean."
+                    str(R.string.msg_cache_already_clean)
                 }
         }
     }
@@ -418,7 +423,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             enabled?.let { container.byokBriefConfig.setEnabled(it) }
             apiKey?.let {
                 container.byokBriefConfig.setApiKey(it)
-                message.value = if (it.isBlank()) "Cleared Gemini API key." else "Saved BYOK Gemini API key."
+                message.value = str(if (it.isBlank()) R.string.msg_byok_cleared else R.string.msg_byok_saved)
             }
         }
     }
@@ -433,7 +438,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             block()
                 .onSuccess { signedIn ->
                     authStatus.value = authStatus.value.copy(isAuthBusy = false, authError = null)
-                    message.value = "Signed in as ${signedIn.displayName}"
+                    message.value = str(R.string.msg_signed_in_as, signedIn.displayName)
                     onSuccess()
                 }.onFailure { err ->
                     val flowErr = err as? AuthFlowException
@@ -441,7 +446,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         if (flowErr?.reason == AuthFailureReason.CANCELLED) {
                             null
                         } else {
-                            err.message ?: "Authentication could not be completed."
+                            err.message ?: str(R.string.msg_auth_failed)
                         }
                     authStatus.value = authStatus.value.copy(isAuthBusy = false, authError = msg)
                 }
@@ -463,20 +468,23 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         requiresRecentLogin = false,
                         authError = null,
                     )
-                message.value = "Account deleted. Your local recordings remain safe on this device."
+                message.value = str(R.string.msg_account_deleted)
             }.onFailure { err ->
                 val needsRecent = (err as? AuthFlowException)?.reason == AuthFailureReason.RECENT_LOGIN_REQUIRED
                 authStatus.value =
                     authStatus.value.copy(
                         isAuthBusy = false,
                         requiresRecentLogin = needsRecent,
-                        authError = if (needsRecent) null else (err.message ?: "Account deletion failed."),
+                        authError = if (needsRecent) null else (err.message ?: str(R.string.msg_account_delete_failed)),
                     )
                 if (!needsRecent) {
-                    message.value = err.message ?: "Account deletion failed."
+                    message.value = err.message ?: str(R.string.msg_account_delete_failed)
                 }
             }
     }
+
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocaleManager.wrapContext(container.appContext).getString(id, *args)
 
     private data class AuthStatusSnapshot(
         val isAuthBusy: Boolean = false,

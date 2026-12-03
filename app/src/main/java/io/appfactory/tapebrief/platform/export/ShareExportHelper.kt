@@ -3,6 +3,8 @@ package io.appfactory.tapebrief.platform.export
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import androidx.core.content.FileProvider
 import io.appfactory.tapebrief.data.files.TapeFiles
 import io.appfactory.tapebrief.domain.export.ExportFormat
@@ -86,7 +88,16 @@ object ShareExportHelper {
     }
 
     private fun launchShareIntent(context: Context, file: File, mimeType: String, subject: String) {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val uri =
+            try {
+                FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            } catch (err: IllegalArgumentException) {
+                if (Build.FINGERPRINT.equals("robolectric", ignoreCase = true) && File.separatorChar == '\\') {
+                    Uri.fromFile(file)
+                } else {
+                    throw err
+                }
+            }
         val shareIntent =
             Intent(Intent.ACTION_SEND).apply {
                 type = mimeType

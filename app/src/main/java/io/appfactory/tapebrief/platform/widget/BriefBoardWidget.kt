@@ -32,6 +32,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.tapebrief.MainActivity
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.TapeBriefApplication
 import io.appfactory.tapebrief.data.local.TapeDatabase
 import io.appfactory.tapebrief.data.local.WidgetTapeRow
@@ -109,13 +110,13 @@ private fun BriefBoardCard(context: Context, state: BriefBoardWidgetState, recor
         modifier = GlanceModifier.fillMaxSize().background(bg).cornerRadius(12.dp).padding(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        BriefBoardHeader(state = state, recordIntent = recordIntent, ink = ink)
+        BriefBoardHeader(context = context, state = state, recordIntent = recordIntent, ink = ink)
         Spacer(modifier = GlanceModifier.height(8.dp))
         BriefBoardTapeRows(context = context, state = state, panel = panel, ink = ink, muted = muted)
         state.topPendingAction?.let { actionText ->
             Spacer(modifier = GlanceModifier.height(2.dp))
             Text(
-                text = "Next: $actionText",
+                text = context.getString(R.string.widget_next_action, actionText),
                 style = TextStyle(color = muted, fontSize = 11.sp),
                 maxLines = 1,
             )
@@ -124,23 +125,28 @@ private fun BriefBoardCard(context: Context, state: BriefBoardWidgetState, recor
 }
 
 @Composable
-private fun BriefBoardHeader(state: BriefBoardWidgetState, recordIntent: Intent, ink: GlanceColorProvider) {
+private fun BriefBoardHeader(
+    context: Context,
+    state: BriefBoardWidgetState,
+    recordIntent: Intent,
+    ink: GlanceColorProvider,
+) {
     val vermilion = ColorProvider(day = Color(0xFFC23A1A), night = Color(0xFFE84A27))
     val brass = ColorProvider(day = Color(0xFF8A6A2E), night = Color(0xFFD9B26F))
     val white = ColorProvider(Color.White, Color.White)
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
-                text = "Brief Board",
+                text = context.getString(R.string.widget_title),
                 style = TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
             Text(
                 text =
                 if (state.pendingActionsCount > 0) {
-                    "${state.pendingActionsCount} pending action(s)"
+                    context.getString(R.string.widget_pending_actions, state.pendingActionsCount)
                 } else {
-                    "Local studio deck"
+                    context.getString(R.string.widget_deck_subtitle)
                 },
                 style = TextStyle(color = brass, fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
@@ -156,7 +162,7 @@ private fun BriefBoardHeader(state: BriefBoardWidgetState, recordIntent: Intent,
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "● REC",
+                text = context.getString(R.string.widget_rec_pill),
                 style = TextStyle(color = white, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
@@ -175,7 +181,7 @@ private fun BriefBoardTapeRows(
     if (state.recentTapes.isEmpty()) {
         Box(modifier = GlanceModifier.fillMaxWidth().background(panel).cornerRadius(8.dp).padding(10.dp)) {
             Text(
-                text = "No tapes yet — tap REC for a crash-safe private memo.",
+                text = context.getString(R.string.widget_empty_text),
                 style = TextStyle(color = muted, fontSize = 12.sp),
                 maxLines = 2,
             )

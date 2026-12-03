@@ -3,12 +3,14 @@ package io.appfactory.tapebrief.ui.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.tapebrief.AppContainer
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.export.ExportFormat
 import io.appfactory.tapebrief.domain.model.Bookmark
 import io.appfactory.tapebrief.domain.model.LectureBrief
 import io.appfactory.tapebrief.domain.model.Tape
 import io.appfactory.tapebrief.domain.model.TapeTranscript
 import io.appfactory.tapebrief.domain.model.TranscriptSegment
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.platform.audio.PlaybackState
 import io.appfactory.tapebrief.platform.audio.TapePlayer
@@ -130,10 +132,13 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
                 container.recordingStore.deleteBookmark(deleteId)
             } else {
                 val count = uiState.value.bookmarks.size + 1
-                val finalLabel = label.trim().ifBlank { "Bookmark $count" }
+                val finalLabel =
+                    label.trim().ifBlank {
+                        AppLocaleManager.getString(container.appContext, R.string.msg_bookmark_default, count)
+                    }
                 container.recordingStore.addBookmark(tapeId, positionMs, finalLabel)
                 val ts = io.appfactory.tapebrief.domain.time.TimeCodes.clock(positionMs)
-                message.value = "Bookmark dropped at $ts."
+                message.value = AppLocaleManager.getString(container.appContext, R.string.msg_bookmark_dropped, ts)
             }
         }
     }
@@ -159,10 +164,10 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             if (overnight) {
                 container.workScheduler.enqueueOvernightTranscription(tapeId, container.recordingStore)
-                message.value = "Queued for overnight charging-only Pro transcription."
+                message.value = AppLocaleManager.getString(container.appContext, R.string.msg_queued_overnight)
             } else {
                 container.workScheduler.enqueueImmediateTranscription(tapeId, container.recordingStore)
-                message.value = "Local transcription started."
+                message.value = AppLocaleManager.getString(container.appContext, R.string.msg_transcription_started)
             }
         }
     }
@@ -179,9 +184,9 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
             BriefBoardWidgetUpdater.refreshAll(container.appContext)
             message.value =
                 if (result != null) {
-                    "Brief generated (${result.engineLabel})."
+                    AppLocaleManager.getString(container.appContext, R.string.msg_brief_generated, result.engineLabel)
                 } else {
-                    "Transcribe this tape before generating a brief."
+                    AppLocaleManager.getString(container.appContext, R.string.msg_brief_needs_transcript)
                 }
             isBriefBusy.value = false
         }
@@ -210,14 +215,17 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
                         )
                     }
                 }
-            result.onFailure { err -> message.value = err.message ?: "Export failed." }
+            result.onFailure { err ->
+                message.value =
+                    err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_export_failed)
+            }
         }
     }
 
     fun enableProPreview() {
         viewModelScope.launch {
             container.entitlementRepository.setPreviewTier(AppTier.PRO)
-            message.value = "Pro Preview enabled."
+            message.value = AppLocaleManager.getString(container.appContext, R.string.msg_pro_preview_enabled)
         }
     }
 

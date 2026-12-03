@@ -1,5 +1,7 @@
 package io.appfactory.tapebrief.domain.export
 
+import androidx.annotation.StringRes
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.ActionItem
 import io.appfactory.tapebrief.domain.model.LectureBrief
 import io.appfactory.tapebrief.domain.model.TapeTranscript
@@ -15,6 +17,17 @@ enum class ExportFormat(val label: String, val extension: String, val mimeType: 
     SRT("Subtitles", "srt", "application/x-subrip"),
     TXT("Plain text", "txt", "text/plain"),
     AUDIO("Audio (WAV)", "wav", "audio/wav"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                MARKDOWN -> R.string.export_markdown
+                SRT -> R.string.export_srt
+                TXT -> R.string.export_txt
+                AUDIO -> R.string.export_audio
+            }
 }
 
 /** Renders transcripts to `.md`, `.srt` and `.txt`. */

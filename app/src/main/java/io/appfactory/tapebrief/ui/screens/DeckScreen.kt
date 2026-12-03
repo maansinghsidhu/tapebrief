@@ -51,9 +51,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.data.local.SegmentHit
 import io.appfactory.tapebrief.domain.demo.DemoScripts
 import io.appfactory.tapebrief.domain.model.Tape
@@ -160,7 +162,7 @@ private fun DeckTopHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "TapeBrief",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -169,7 +171,10 @@ private fun DeckTopHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = if (DistributionInfo.IS_FOSS) "FOSS STUDIO" else "PLAY STUDIO",
+                    text =
+                    stringResource(
+                        if (DistributionInfo.IS_FOSS) R.string.deck_channel_foss else R.string.deck_channel_play,
+                    ),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -180,7 +185,7 @@ private fun DeckTopHeader(
                         border = BorderStroke(1.dp, extras.brassBorder),
                     ) {
                         Text(
-                            text = "PRO PREVIEW",
+                            text = stringResource(R.string.deck_badge_pro_preview),
                             style = StudioMonoText.metric,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -192,19 +197,22 @@ private fun DeckTopHeader(
         IconButton(onClick = onToggleSearch, modifier = Modifier.size(48.dp)) {
             Icon(
                 imageVector = if (searchVisible) Icons.Rounded.Close else Icons.Rounded.Search,
-                contentDescription = if (searchVisible) "Close transcript search" else "Search transcripts",
+                contentDescription =
+                stringResource(
+                    if (searchVisible) R.string.cd_close_search else R.string.cd_search_transcripts,
+                ),
             )
         }
         IconButton(onClick = onImportClick, modifier = Modifier.size(48.dp)) {
             Icon(
                 imageVector = Icons.Rounded.FileOpen,
-                contentDescription = "Import audio file",
+                contentDescription = stringResource(R.string.cd_import_audio),
             )
         }
         IconButton(onClick = onLoadDemoClick, modifier = Modifier.size(48.dp)) {
             Icon(
                 imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = "Load demo lecture and meeting",
+                contentDescription = stringResource(R.string.cd_load_demo),
             )
         }
     }
@@ -215,13 +223,18 @@ private fun RecoveryNoticeBanner(count: Int, onOpen: () -> Unit, onDismiss: () -
     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         ProBrassCard {
             Text(
-                text = "Crash-safe recovery completed ($count tape${if (count == 1) "" else "s"})",
+                text =
+                if (count == 1) {
+                    stringResource(R.string.deck_recovery_title_one, count)
+                } else {
+                    stringResource(R.string.deck_recovery_title_other, count)
+                },
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Audio flushed up to the last 5-second disk sync was stitched cleanly.",
+                text = stringResource(R.string.deck_recovery_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,9 +242,9 @@ private fun RecoveryNoticeBanner(count: Int, onOpen: () -> Unit, onDismiss: () -
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) { Text("Dismiss") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_dismiss)) }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = onOpen) { Text("Open tape") }
+                Button(onClick = onOpen) { Text(stringResource(R.string.deck_btn_open_tape)) }
             }
         }
     }
@@ -243,13 +256,13 @@ private fun DeckSearchBar(query: String, onQueryChange: (String) -> Unit) {
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        placeholder = { Text("Search spoken words across all tapes…") },
+        placeholder = { Text(stringResource(R.string.deck_search_placeholder)) },
         singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_search))
                 }
             }
         },
@@ -261,7 +274,7 @@ private fun SearchHitsList(hits: List<SegmentHit>, onSelectHit: (SegmentHit) -> 
     if (hits.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
-                text = "No matching transcript lines yet. Try another keyword.",
+                text = stringResource(R.string.deck_search_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -330,16 +343,14 @@ private fun EmptyDeckBench(
         ReelToReelIllustration()
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Nothing listens unless you press REC.",
+            text = stringResource(R.string.deck_empty_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text =
-            "Crash-safe 5-second disk flushes, offline speech transcription, " +
-                "and private on-device lecture briefs.",
+            text = stringResource(R.string.deck_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -358,7 +369,7 @@ private fun EmptyDeckBench(
         ) {
             Icon(Icons.Rounded.Mic, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Record memo or lecture", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.deck_btn_record), style = MaterialTheme.typography.labelLarge)
         }
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedButton(
@@ -368,7 +379,7 @@ private fun EmptyDeckBench(
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Load demo lecture & meeting", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.deck_btn_load_demo), style = MaterialTheme.typography.labelLarge)
         }
         Spacer(modifier = Modifier.height(6.dp))
         TextButton(
@@ -378,7 +389,7 @@ private fun EmptyDeckBench(
         ) {
             Icon(Icons.Rounded.FileOpen, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Import audio file")
+            Text(stringResource(R.string.deck_btn_import_audio))
         }
     }
 }
@@ -402,13 +413,13 @@ private fun DeckFilterAndQueueRow(
             FilterChip(
                 selected = selectedKind == null,
                 onClick = { onSelectKind(null) },
-                label = { Text("All tapes") },
+                label = { Text(stringResource(R.string.deck_filter_all)) },
             )
             TapeKind.entries.forEach { kind ->
                 FilterChip(
                     selected = selectedKind == kind,
                     onClick = { onSelectKind(if (selectedKind == kind) null else kind) },
-                    label = { Text(kind.label) },
+                    label = { Text(stringResource(kind.labelRes)) },
                 )
             }
         }
@@ -430,13 +441,13 @@ private fun DeckFilterAndQueueRow(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "$queuedCount tape(s) in transcription queue",
+                        text = stringResource(R.string.deck_queued_count, queuedCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onProcessQueuedNow) {
-                        Text("Run now")
+                        Text(stringResource(R.string.deck_btn_run_now))
                     }
                 }
             }
@@ -454,9 +465,9 @@ private fun TapeCardsList(
     if (tapes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("No tapes in this category.", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.deck_category_empty), style = MaterialTheme.typography.bodyLarge)
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onClearFilter) { Text("Show all tapes") }
+                TextButton(onClick = onClearFilter) { Text(stringResource(R.string.deck_btn_show_all)) }
             }
         }
         return
@@ -548,7 +559,7 @@ private fun TapeCardHeader(tape: Tape, dateLabel: String) {
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Text(
-                    text = tape.kind.label.uppercase(),
+                    text = stringResource(tape.kind.labelRes).uppercase(),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -588,7 +599,7 @@ fun TapeStatusPill(status: TapeStatus) {
         }
     Surface(shape = MaterialTheme.shapes.extraSmall, color = container) {
         Text(
-            text = status.label,
+            text = stringResource(status.labelRes),
             style = MaterialTheme.typography.labelMedium,
             color = ink,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -615,9 +626,9 @@ fun StartRecordingSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("New Tape Recording", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.sheet_record_title), style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = "Audio flushes to disk every 5 seconds with instant crash recovery.",
+                text = stringResource(R.string.sheet_record_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -629,7 +640,7 @@ fun StartRecordingSheet(
                     FilterChip(
                         selected = selectedKind == kind,
                         onClick = { selectedKind = kind },
-                        label = { Text(kind.label, maxLines = 1) },
+                        label = { Text(stringResource(kind.labelRes), maxLines = 1) },
                     )
                 }
             }
@@ -637,7 +648,7 @@ fun StartRecordingSheet(
                 value = customTitle,
                 onValueChange = { customTitle = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Tape title (optional)") },
+                label = { Text(stringResource(R.string.sheet_record_title_hint)) },
                 singleLine = true,
             )
             val extras = LocalStudioExtras.current
@@ -652,7 +663,7 @@ fun StartRecordingSheet(
             ) {
                 Icon(Icons.Rounded.Mic, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Start Microphone Recording")
+                Text(stringResource(R.string.sheet_record_btn_mic))
             }
             val benchKey =
                 when (selectedKind) {
@@ -664,7 +675,7 @@ fun StartRecordingSheet(
                 onClick = { onStartBenchRecording(selectedKind, customTitle, benchKey) },
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
-                Text("Record Demo Bench Signal (No Mic)")
+                Text(stringResource(R.string.sheet_record_btn_bench))
             }
             Spacer(modifier = Modifier.height(16.dp))
         }

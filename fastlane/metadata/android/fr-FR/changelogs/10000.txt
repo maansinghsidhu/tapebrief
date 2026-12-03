@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 version initiale :
+• Enregistrement anti-crash avec écriture disque toutes les 5s et forme d'onde
+• Transcription locale Vosk (Kaldi) et moteur optionnel whisper.cpp
+• Synchronisation tactile, signets horodatés et saut des silences
+• Tuile Réglages rapides, contrôles en notification et widget Glance
+• Fonctions Pro : synthèses IA avec chapitres et fiches, Coffre vocal et file de nuit

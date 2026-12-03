@@ -1,0 +1,32 @@
+TapeBrief es un estudio de voz a texto sin conexión a prueba de fallos y grabadora privada de notas de voz con IA, diseñado para clases, reuniones, entrevistas y notas nocturnas tranquilas.
+
+Pensado como un grabador de voz offline avanzado y transcriptor de clases, TapeBrief convierte grabaciones largas en transcripciones buscables y resúmenes inteligentes sin subidas a la nube, cuentas ni registros obligatorios.
+
+A diferencia de las apps de transcripción en la nube que imponen límites mensuales de minutos o pierden el audio si el teléfono se reinicia, TapeBrief graba de forma fiable en segundo plano y mantiene cada palabra segura en tu dispositivo.
+
+FUNCIONES PRINCIPALES (GRATIS E ILIMITADAS)
+• Grabador en primer plano a prueba de fallos: guarda el audio en disco cada 5 segundos para no perder nunca una clase o entrevista de dos horas si se agota la batería o el sistema cierra tareas.
+• Forma de onda en vivo y marcadores: observa la onda acústica en tiempo real y añade marcadores con marca de tiempo mientras grabas para señalar momentos clave.
+• Toca para ir y saltar silencios: toca cualquier línea de la transcripción para saltar directo a ese instante del audio y agiliza la escucha saltando pausas.
+• Transcripción 100 % en el dispositivo: impulsada por modelos de voz sin conexión Vosk (Kaldi) desde un Centro de Modelos adaptado a tu RAM con descargas reanudables, más un módulo opcional whisper.cpp. La red solo se usa cuando eliges descargar un modelo.
+• Búsqueda instantánea de texto completo: busca en todas las cintas grabadas y salta directamente a las marcas de tiempo coincidentes.
+• Exportaciones abiertas: exporta transcripciones y audio en un toque como Markdown (.md), Subtítulos (.srt), texto plano (.txt) o audio WAV (.wav).
+• Banco de demostración de clase y reunión: carga grabaciones de ejemplo integradas en un toque al abrir por primera vez para probar al instante la reproducción, la sincronización y los resúmenes.
+
+EXTRAS NATIVOS DE ANDROID
+• Mosaico de Ajustes Rápidos («Nota privada al instante»): inicia una grabación privada a prueba de fallos directo desde la barra de notificaciones o la pantalla de bloqueo.
+• Acciones en la notificación activa: añade un +Marcador o Pausa/Reanuda mientras grabas sin desbloquear ni cambiar de app.
+• Widget Glance de pantalla de inicio: ten a la vista tus resúmenes recientes y tareas pendientes en la pantalla principal.
+• Interfaz táctil de cuarto oscuro: paleta carbón OLED oscuro con tipografía de alto contraste, códigos de tiempo tabulares, diseño adaptable para tablets y colores dinámicos Material You opcionales.
+
+FUNCIONES DE PRO STUDIO
+• Resúmenes IA en el dispositivo: destila transcripciones en resúmenes ejecutivos estructurados, capítulos de clase, tarjetas de definiciones clave y tareas con fecha y exportación .ics al calendario en un toque.
+• Preguntas en Bóveda de voz semántica local: haz preguntas sobre todas tus grabaciones anteriores y obtén respuestas fundamentadas en citas clicables [MM:SS].
+• Transcripción nocturna por lotes: pon grabaciones largas en cola para transcribirlas por la noche solo mientras el teléfono carga.
+• Respaldo cifrado opcional en la nube: sincroniza y respalda transcripciones de forma segura en Google Play.
+
+COMPROMISO DE PRIVACIDAD Y CÓDIGO ABIERTO
+• Sin anuncios, sin rastreadores, sin analíticas y sin muro de cuenta o inicio de sesión.
+• La captura de audio y la transcripción permanecen 100 % sin conexión en tu dispositivo.
+• La variante FOSS no contiene servicios de Google ni SDK propietarios.
+• Código abierto bajo la licencia Apache-2.0.

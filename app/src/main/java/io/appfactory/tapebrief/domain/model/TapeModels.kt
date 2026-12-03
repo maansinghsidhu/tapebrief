@@ -1,11 +1,23 @@
 package io.appfactory.tapebrief.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.tapebrief.R
 import kotlinx.serialization.Serializable
 
 enum class TapeKind(val label: String) {
     LECTURE("Lecture"),
     MEETING("Meeting"),
     MEMO("Memo"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                LECTURE -> R.string.kind_lecture
+                MEETING -> R.string.kind_meeting
+                MEMO -> R.string.kind_memo
+            }
 }
 
 enum class TapeStatus(val label: String) {
@@ -16,6 +28,20 @@ enum class TapeStatus(val label: String) {
     TRANSCRIBING("Transcribing"),
     TRANSCRIBED("Transcribed"),
     FAILED("Needs attention"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                RECORDING -> R.string.status_recording
+                RECOVERED -> R.string.status_recovered
+                SAVED -> R.string.status_saved
+                QUEUED -> R.string.status_queued
+                TRANSCRIBING -> R.string.status_transcribing
+                TRANSCRIBED -> R.string.status_transcribed
+                FAILED -> R.string.status_failed
+            }
 }
 
 data class Tape(

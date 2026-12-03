@@ -1,0 +1,32 @@
+TapeBrief ist ein absturzsicheres Offline-Sprachtextstudio und ein privater KI-Sprachnotizen-Rekorder für Vorlesungen, Meetings, Interviews und späte Memos.
+
+Als fortschrittlicher Offline-Sprachrekorder und Vorlesungstranskribierer verwandelt TapeBrief lange Aufnahmen in durchsuchbare Transkripte und intelligente Zusammenfassungen – ganz ohne Cloud-Uploads, Konten oder Anmeldezwang.
+
+Anders als Cloud-Transkriptions-Apps mit monatlichen Minutenlimits oder Audioverlust bei Neustarts nimmt TapeBrief zuverlässig im Hintergrund auf und behält jedes Wort sicher auf deinem Gerät.
+
+KERNFUNKTIONEN (KOSTENLOS & UNBEGRENZT)
+• Absturzsicherer Vordergrund-Rekorder: Schreibt Audio alle 5 Sekunden auf den Speicher, damit eine zweistündige Vorlesung oder ein Interview selbst bei leerem Akku oder System-Neustart nicht verloren geht.
+• Live-Wellenform & Lesezeichen: Verfolge eine akustische Wellenform in Echtzeit und setze während der Aufnahme zeitgestempelte Lesezeichen für Schlüsselmomente.
+• Tippen-zum-Springen & Stille überspringen: Tippe auf eine beliebige Transkriptzeile, um direkt zur passenden Stelle im Audio zu springen, und überspringe Pausen automatisch.
+• 100 % lokale Transkription: Angetrieben durch Offline-Sprachmodelle von Vosk (Kaldi) über einen RAM-gestaffelten Modell-Hub mit fortsetzbaren Downloads sowie ein optionales whisper.cpp-Modul. Das Netzwerk wird nur beim Modell-Download genutzt.
+• Sofortige Volltextsuche: Durchsuche alle aufgenommenen Tapes und springe direkt zu passenden Zeitstempeln.
+• Offene Exporte: Exportiere Transkripte und Audio mit einem Tipp als Markdown (.md), Untertitel (.srt), Klartext (.txt) oder WAV-Audio (.wav).
+• Demo-Vorlesungs- & Meeting-Prüfstand: Lade integrierte Beispielaufnahmen beim ersten Start mit einem Tipp, um Wiedergabe, Transkript-Sync und Briefs sofort zu testen.
+
+NATIVE ANDROID-EXTRAS
+• Schnelleinstellungen-Kachel („Sofort-Privatmemo“): Starte eine absturzsichere private Aufnahme direkt aus den Schnelleinstellungen oder vom Sperrbildschirm.
+• Aktionen in der laufenden Benachrichtigung: Setze ein +Lesezeichen oder pausiere/setze fort, ohne die App zu wechseln.
+• Glance-Startbildschirm-Widget: Behalte aktuelle Briefs und offene Aufgaben direkt auf deinem Startbildschirm im Blick.
+• Taktile Darkroom-Studio-Oberfläche: OLED-dunkle Anthrazit-Palette mit kontraststarker Typografie, tabellarischen Timecodes, adaptivem Tablet-Layout und optionalen Material-You-Farben.
+
+PRO-STUDIO-FUNKTIONEN
+• Lokale KI-Briefs: Verdichte Transkripte zu strukturierten Kurzzusammenfassungen, Vorlesungskapiteln, Lernkarten für Schlüsselbegriffe sowie Aufgaben mit Fälligkeitsdaten und 1-Tap-.ics-Kalenderexport.
+• Lokales semantisches Sprachtresor-Q&A: Stelle Fragen über all deine bisherigen Aufnahmen und erhalte Antworten mit klickbaren [MM:SS]-Audio-Zeitstempeln.
+• Nächtliche Stapeltranskription: Reihe lange Aufnahmen für die Verarbeitung beim nächtlichen Laden ein.
+• Optionale verschlüsselte Cloud-Sicherung: Sichere und synchronisiere Transkripte optional auf Google Play.
+
+DATENSCHUTZ & OPEN-SOURCE-VERSPRECHEN
+• Keine Werbung, keine Tracker, keine Analysen und kein Kontozwang.
+• Audioaufnahme und Transkription bleiben 100 % offline auf deinem Gerät.
+• Die FOSS-Variante enthält keinerlei Google-Dienste oder proprietäre SDKs.
+• Open Source unter der Apache-2.0-Lizenz.

@@ -1,0 +1,32 @@
+TapeBrief è uno studio vocale offline sicuro dai crash e un registratore privato di note vocali IA progettato per lezioni, riunioni, interviste e memo notturni.
+
+Pensato come registratore vocale offline avanzato e trascrittore per lezioni, TapeBrief trasforma lunghe registrazioni in trascrizioni ricercabili e riassunti intelligenti senza caricamenti cloud, account o registrazioni obbligatorie.
+
+A differenza delle app cloud che impongono limiti mensili di minuti o perdono l'audio al riavvio del telefono, TapeBrief registra in modo affidabile in background e conserva ogni parola al sicuro sul dispositivo.
+
+FUNZIONALITÀ PRINCIPALI (GRATIS E ILLIMITATE)
+• Registratore in primo piano anti-crash: Salva l'audio su disco ogni 5 secondi così una lezione di due ore o un'intervista non va mai persa se si scarica la batteria o il sistema chiude le attività.
+• Forma d'onda live e segnalibri: Osserva la forma d'onda scorrere in tempo reale e aggiungi segnalibri con timestamp mentre registri per marcare i momenti chiave.
+• Tocca per cercare e salta silenzi: Tocca qualsiasi riga della trascrizione per saltare subito a quel punto dell'audio e supera automaticamente le pause.
+• Trascrizione 100% sul dispositivo: Basata su modelli vocali offline Vosk (Kaldi) tramite un Hub modelli per fasce di RAM con download riprendibili, più un modulo opzionale whisper.cpp. La rete viene usata solo quando scegli di scaricare un modello.
+• Ricerca full-text istantanea: Cerca in tutti i nastri registrati e salta subito ai timestamp corrispondenti.
+• Esportazioni aperte: Esporta trascrizioni e audio con un tocco in Markdown (.md), sottotitoli (.srt), testo semplice (.txt) o audio WAV (.wav).
+• Banco demo lezioni e riunioni: Carica registrazioni di esempio integrate al primo avvio per provare subito riproduzione, sincronia e brief.
+
+EXTRA NATIVI ANDROID
+• Riquadro Impostazioni rapide ("Memo privato istantaneo"): Avvia una registrazione privata anti-crash dal pannello delle notifiche o dalla schermata di blocco.
+• Azioni nella notifica in corso: Inserisci un +Segnalibro o metti in Pausa/Riprendi senza cambiare app.
+• Widget Glance per schermata Home: Tieni a portata di mano i brief recenti e le attività in sospeso sulla Home.
+• Interfaccia tattile Darkroom Studio: Palette antracite scura OLED con tipografia ad alto contrasto, timecode tabellari, layout adattivo per tablet e colori dinamici Material You opzionali.
+
+FUNZIONALITÀ PRO STUDIO
+• Brief IA sul dispositivo: Distilla le trascrizioni in riassunti esecutivi strutturati, capitoli delle lezioni, flashcard con definizioni chiave e attività con scadenze ed esportazione calendario .ics con 1 tocco.
+• Q&A Archivio vocale semantico locale: Fai domande su tutte le tue registrazioni passate e ottieni risposte con citazioni cliccabili [MM:SS].
+• Trascrizione batch notturna: Accoda registrazioni lunghe per l'elaborazione notturna solo durante la ricarica.
+• Backup cloud crittografato facoltativo: Sincronizza e salva le trascrizioni su Google Play.
+
+PRIVACY E PROMESSA OPEN SOURCE
+• Zero pubblicità, zero tracker, zero analisi e nessun obbligo di account.
+• Acquisizione audio e trascrizione restano al 100% offline sul dispositivo.
+• La variante FOSS non contiene servizi Google né SDK proprietari.
+• Open source sotto licenza Apache-2.0.

@@ -1,11 +1,13 @@
 package io.appfactory.tapebrief.data.preferences
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.TapeKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -16,6 +18,16 @@ enum class StudioThemeMode(val label: String) {
     DARK("Obsidian Dark"),
     LIGHT("Studio Daylight"),
     SYSTEM("Follow System"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                DARK -> R.string.theme_dark
+                LIGHT -> R.string.theme_light
+                SYSTEM -> R.string.theme_system
+            }
 }
 
 data class UserPreferences(

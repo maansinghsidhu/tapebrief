@@ -28,7 +28,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.time.TimeCodes
 import io.appfactory.tapebrief.ui.theme.LocalStudioExtras
 import io.appfactory.tapebrief.ui.theme.StudioMonoText
@@ -196,20 +198,20 @@ fun NamedBookmarkDialog(positionMs: Long, onDismiss: () -> Unit, onSave: (String
     var label by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Bookmark at ${TimeCodes.clock(positionMs)}") },
+        title = { Text(stringResource(R.string.bookmark_dialog_title, TimeCodes.clock(positionMs))) },
         text = {
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("Bookmark note") },
+                label = { Text(stringResource(R.string.bookmark_dialog_label)) },
                 singleLine = true,
             )
         },
         confirmButton = {
-            Button(onClick = { onSave(label) }) { Text("Drop Bookmark") }
+            Button(onClick = { onSave(label) }) { Text(stringResource(R.string.bookmark_dialog_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

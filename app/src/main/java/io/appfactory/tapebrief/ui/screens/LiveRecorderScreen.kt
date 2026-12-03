@@ -39,7 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.time.TimeCodes
 import io.appfactory.tapebrief.platform.recorder.RecordingState
@@ -125,7 +127,7 @@ private fun LiveHeaderSection(state: RecordingState, onUpdateMetadata: (String, 
         OutlinedTextField(
             value = state.title,
             onValueChange = { onUpdateMetadata(it, state.kind) },
-            label = { Text("Tape title") },
+            label = { Text(stringResource(R.string.recorder_title_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -134,7 +136,7 @@ private fun LiveHeaderSection(state: RecordingState, onUpdateMetadata: (String, 
                 FilterChip(
                     selected = state.kind == kind,
                     onClick = { onUpdateMetadata(state.title, kind) },
-                    label = { Text(kind.label) },
+                    label = { Text(stringResource(kind.labelRes)) },
                 )
             }
         }
@@ -193,11 +195,13 @@ private fun LiveStatusBar(state: RecordingState) {
         ) {
             RecLampIndicator(active = state.active, paused = state.paused)
             val status =
-                when {
-                    state.paused -> "PAUSED · CHUNKS SAFE"
-                    state.isBench -> "BENCH · SYNTHETIC SIGNAL"
-                    else -> "REC · FLUSHING EVERY 5s"
-                }
+                stringResource(
+                    when {
+                        state.paused -> R.string.recorder_status_paused
+                        state.isBench -> R.string.recorder_status_bench
+                        else -> R.string.recorder_status_rec
+                    },
+                )
             Text(
                 text = status,
                 style = StudioMonoText.metric,
@@ -209,7 +213,7 @@ private fun LiveStatusBar(state: RecordingState) {
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Text(
-                text = "16 kHz PCM",
+                text = stringResource(R.string.recorder_format_badge),
                 style = StudioMonoText.metric,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -237,13 +241,13 @@ private fun LiveTransportDock(
             ) {
                 Icon(Icons.Rounded.BookmarkAdd, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("+ Bookmark")
+                Text(stringResource(R.string.action_add_bookmark))
             }
             OutlinedButton(
                 onClick = onNamedBookmark,
                 modifier = Modifier.defaultMinSize(minHeight = 52.dp),
             ) {
-                Text("Label")
+                Text(stringResource(R.string.recorder_btn_label))
             }
         }
         Row(
@@ -259,7 +263,7 @@ private fun LiveTransportDock(
                     contentDescription = null,
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (paused) "Resume" else "Pause")
+                Text(stringResource(if (paused) R.string.action_resume else R.string.action_pause))
             }
             val extras = io.appfactory.tapebrief.ui.theme.LocalStudioExtras.current
             Button(
@@ -273,7 +277,7 @@ private fun LiveTransportDock(
             ) {
                 Icon(Icons.Rounded.Stop, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Stop & Save", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.recorder_btn_stop_save), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

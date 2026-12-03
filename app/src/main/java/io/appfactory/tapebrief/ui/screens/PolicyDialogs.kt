@@ -12,17 +12,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.platform.DistributionInfo
 import io.appfactory.tapebrief.ui.StudioPolicyDocument
 
 @Composable
 fun PolicyDocumentDialog(document: StudioPolicyDocument, onDismiss: () -> Unit) {
-    val title =
+    val titleRes =
         when (document) {
-            StudioPolicyDocument.PRIVACY -> "Privacy Policy"
-            StudioPolicyDocument.TERMS -> "Terms of Service"
-            StudioPolicyDocument.LICENSES -> "Open-Source Licenses"
+            StudioPolicyDocument.PRIVACY -> R.string.legal_privacy_title
+            StudioPolicyDocument.TERMS -> R.string.legal_terms_title
+            StudioPolicyDocument.LICENSES -> R.string.legal_licenses_title
         }
     val sections =
         when (document) {
@@ -33,16 +35,16 @@ fun PolicyDocumentDialog(document: StudioPolicyDocument, onDismiss: () -> Unit) 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(stringResource(titleRes)) },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                sections.forEach { (heading, body) ->
-                    Text(heading, style = MaterialTheme.typography.titleSmall)
+                sections.forEach { (headingRes, bodyRes) ->
+                    Text(stringResource(headingRes), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = body,
+                        text = stringResource(bodyRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -50,7 +52,7 @@ fun PolicyDocumentDialog(document: StudioPolicyDocument, onDismiss: () -> Unit) 
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("Close") }
+            Button(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         },
     )
 }
@@ -59,58 +61,31 @@ fun PolicyDocumentDialog(document: StudioPolicyDocument, onDismiss: () -> Unit) 
 fun ClearCacheConfirmationDialog(onDismiss: () -> Unit, onConfirmClear: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear Export & Temp Cache?") },
-        text = {
-            Text(
-                "Removes temporary share files (.md, .srt, .txt, .ics, .json) and import scratch " +
-                    "buffers. Your recordings, transcripts, and offline speech models stay untouched.",
-            )
-        },
+        title = { Text(stringResource(R.string.dialog_clear_cache_title)) },
+        text = { Text(stringResource(R.string.dialog_clear_cache_body)) },
         confirmButton = {
-            Button(onClick = onConfirmClear) { Text("Clear Cache") }
+            Button(onClick = onConfirmClear) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
-private fun privacySections(): List<Pair<String, String>> = listOf(
-    "On-Device Audio & Transcription" to
-        "All microphone capture, 5-second crash-safe PCM chunks, waveform analysis, and Vosk/Whisper " +
-        "speech transcription run strictly locally on your device. TapeBrief never uploads raw audio.",
-    "Network Usage" to
-        if (DistributionInfo.IS_FOSS) {
-            "This FOSS build contains zero analytics, zero trackers, and zero Google Play Services. " +
-                "Network access is used only when you explicitly download an offline speech model."
-        } else {
-            "On Google Play, optional Google or Email Sign-In backs up transcript text, bookmarks, and " +
-                "AI briefs to an isolated TapeBrief cloud database when you tap Sync Now. " +
-                "If you enable BYOK Gemini synthesis with your own key, transcript excerpts are sent directly " +
-                "to the Gemini API."
-        },
-    "Account & Data Deletion" to
-        "You can export all data as JSON anytime or delete your cloud account and synced backups " +
-        "directly from Settings -> Account -> Delete Account.",
+private fun privacySections(): List<Pair<Int, Int>> = listOf(
+    R.string.policy_privacy_h1 to R.string.policy_privacy_b1,
+    R.string.policy_privacy_h2 to
+        if (DistributionInfo.IS_FOSS) R.string.policy_privacy_b2_foss else R.string.policy_privacy_b2_play,
+    R.string.policy_privacy_h3 to R.string.policy_privacy_b3,
 )
 
-private fun termsSections(): List<Pair<String, String>> = listOf(
-    "Local-First Ownership" to
-        "You own 100% of your recordings, transcripts, bookmarks, and exported briefs. TapeBrief " +
-        "provides tools for local capture, search, and organization with no lock-in.",
-    "Acceptable Recording Notice" to
-        "You are responsible for complying with local consent and privacy laws when recording " +
-        "lectures, meetings, or conversations.",
-    "Pro Features & Subscriptions" to
-        "Core recording, offline transcription, FTS search, and standard exports are free. Optional " +
-        "Pro Studio tools unlock AI briefs, Voice Vault Q&A, .ics calendar exports, and overnight queueing.",
+private fun termsSections(): List<Pair<Int, Int>> = listOf(
+    R.string.policy_terms_h1 to R.string.policy_terms_b1,
+    R.string.policy_terms_h2 to R.string.policy_terms_b2,
+    R.string.policy_terms_h3 to R.string.policy_terms_b3,
 )
 
-private fun licenseSections(): List<Pair<String, String>> = listOf(
-    "TapeBrief (Apache License 2.0)" to
-        "Open-source Android application built with Kotlin, Jetpack Compose, Material 3, Room, DataStore, " +
-        "WorkManager, and Jetpack Glance.",
-    "Offline Speech & Fonts" to
-        "Vosk / Kaldi Android (Apache-2.0), JNA (LGPL-2.1 / Apache-2.0), Instrument Serif, Inter, and " +
-        "JetBrains Mono (SIL Open Font License 1.1).",
+private fun licenseSections(): List<Pair<Int, Int>> = listOf(
+    R.string.policy_licenses_h1 to R.string.policy_licenses_b1,
+    R.string.policy_licenses_h2 to R.string.policy_licenses_b2,
 )

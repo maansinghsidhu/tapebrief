@@ -39,12 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.ActionItem
 import io.appfactory.tapebrief.domain.model.Flashcard
 import io.appfactory.tapebrief.domain.model.LectureBrief
@@ -101,10 +103,9 @@ private fun EmptyBriefCard(title: String, hasTranscript: Boolean) {
         Text(
             text =
             if (hasTranscript) {
-                "Tap Generate Brief to distill “$title” into summaries, " +
-                    "action items, chapters, and flashcards."
+                stringResource(R.string.brief_empty_ready, title)
             } else {
-                "Transcribe this tape first to unlock structured AI briefs."
+                stringResource(R.string.brief_empty_needs_transcript)
             },
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -115,18 +116,16 @@ private fun EmptyBriefCard(title: String, hasTranscript: Boolean) {
 private fun ProBriefPreviewGate(onEnableProPreview: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         ProBrassCard {
-            Text("AI Lecture & Meeting Briefs (Pro)", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.brief_gate_title), style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text =
-                "Extract grounded Executive Summaries, Action Items with .ics calendar export, " +
-                    "Lecture Chapters, and Key Definition Flashcards in one tap on-device.",
+                text = stringResource(R.string.brief_gate_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(14.dp))
             Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
-                Text("Enable Pro Preview (Free)")
+                Text(stringResource(R.string.action_enable_pro_preview))
             }
         }
     }
@@ -152,7 +151,15 @@ private fun BriefHeaderControls(
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (brief == null) "Generate Brief" else "Regenerate",
+                text = stringResource(
+                    if (brief ==
+                        null
+                    ) {
+                        R.string.brief_btn_generate
+                    } else {
+                        R.string.brief_btn_regenerate
+                    },
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -177,7 +184,7 @@ private fun BriefHeaderControls(
 
 @Composable
 private fun ExecutiveSummarySection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
-    BriefSectionHeading("Executive summary")
+    BriefSectionHeading(stringResource(R.string.brief_section_summary))
     Spacer(modifier = Modifier.height(6.dp))
     ProBrassCard {
         brief.executiveSummary.forEachIndexed { idx, point ->
@@ -205,11 +212,11 @@ private fun ActionItemsSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BriefSectionHeading("Action items")
+        BriefSectionHeading(stringResource(R.string.brief_section_actions))
         OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Export .ics")
+            Text(stringResource(R.string.brief_btn_export_ics))
         }
     }
     Spacer(modifier = Modifier.height(6.dp))
@@ -225,7 +232,7 @@ private fun ActionItemsSection(
 
 @Composable
 private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
-    BriefSectionHeading("Chapters")
+    BriefSectionHeading(stringResource(R.string.brief_section_chapters))
     Spacer(modifier = Modifier.height(6.dp))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         brief.chapters.forEach { chapter ->
@@ -263,7 +270,7 @@ private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BriefSectionHeading("Key definitions")
+        BriefSectionHeading(stringResource(R.string.brief_section_flashcards))
         TextButton(
             onClick = {
                 val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
@@ -272,7 +279,7 @@ private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
         ) {
             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Copy Anki TSV")
+            Text(stringResource(R.string.brief_btn_copy_anki))
         }
     }
     Spacer(modifier = Modifier.height(6.dp))
@@ -320,7 +327,11 @@ private fun ActionItemRow(item: ActionItem, onToggle: () -> Unit, onSeek: () -> 
                     Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                 }
                 dueLabel?.let {
-                    Text("Due $it", style = StudioMonoText.metric, color = MaterialTheme.colorScheme.tertiary)
+                    Text(
+                        stringResource(R.string.brief_action_due_format, it),
+                        style = StudioMonoText.metric,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
                 }
             }
         }

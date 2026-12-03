@@ -30,7 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.Citation
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.ui.components.ProBrassCard
@@ -38,11 +40,11 @@ import io.appfactory.tapebrief.ui.components.TimecodeChip
 import io.appfactory.tapebrief.ui.theme.StudioMonoText
 import io.appfactory.tapebrief.ui.viewmodels.VaultUiState
 
-private val SUGGESTED_QUESTIONS =
+private val SUGGESTED_QUESTION_RES =
     listOf(
-        "What did the professor say about midterm grading?",
-        "What blockers did Marcus flag for beta launch?",
-        "What errands need to happen tomorrow morning?",
+        R.string.vault_suggestion_1,
+        R.string.vault_suggestion_2,
+        R.string.vault_suggestion_3,
     )
 
 @Composable
@@ -64,13 +66,12 @@ fun VoiceVaultScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = "Voice Vault",
+            text = stringResource(R.string.vault_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text =
-            "${state.indexedTapeCount} tape(s) · ${state.indexedPassageCount} local semantic passage(s)",
+            text = stringResource(R.string.vault_stats_format, state.indexedTapeCount, state.indexedPassageCount),
             style = StudioMonoText.metric,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -84,7 +85,8 @@ fun VoiceVaultScreen(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SUGGESTED_QUESTIONS.forEach { suggestion ->
+            SUGGESTED_QUESTION_RES.forEach { suggestionRes ->
+                val suggestion = stringResource(suggestionRes)
                 AssistChip(
                     onClick = { onAsk(suggestion) },
                     label = { Text(suggestion, maxLines = 1) },
@@ -96,8 +98,8 @@ fun VoiceVaultScreen(
             value = state.question,
             onValueChange = onQuestionChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Ask across all recorded tapes") },
-            placeholder = { Text("e.g. What did Priya agree to send tomorrow?") },
+            label = { Text(stringResource(R.string.vault_input_label)) },
+            placeholder = { Text(stringResource(R.string.vault_input_placeholder)) },
             maxLines = 3,
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         )
@@ -109,7 +111,7 @@ fun VoiceVaultScreen(
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Search Local Voice Vault")
+            Text(stringResource(R.string.vault_btn_search))
         }
 
         if (state.isSearching) {
@@ -129,7 +131,7 @@ private fun VaultAnswerSection(
 ) {
     ProBrassCard {
         Text(
-            text = "Grounded Answer",
+            text = stringResource(R.string.vault_answer_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -143,7 +145,7 @@ private fun VaultAnswerSection(
     if (answer.citations.isNotEmpty()) {
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Audio Citations (Tap to seek)",
+            text = stringResource(R.string.vault_citations_title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -163,16 +165,13 @@ private fun VaultAnswerSection(
 private fun ProVaultPreviewGate(onEnableProPreview: () -> Unit) {
     ProBrassCard {
         Text(
-            text = "Local Semantic Voice Vault (Pro)",
+            text = stringResource(R.string.vault_gate_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text =
-            "Ask natural-language questions across every lecture, meeting, and memo in your local " +
-                "vault—100% on-device with clickable [MM:SS] audio timestamp citations. " +
-                "Keyword FTS search on the Deck tab remains free and unlimited.",
+            text = stringResource(R.string.vault_gate_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -181,7 +180,7 @@ private fun ProVaultPreviewGate(onEnableProPreview: () -> Unit) {
             onClick = onEnableProPreview,
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
-            Text("Enable Pro Preview (Free)")
+            Text(stringResource(R.string.action_enable_pro_preview))
         }
     }
 }

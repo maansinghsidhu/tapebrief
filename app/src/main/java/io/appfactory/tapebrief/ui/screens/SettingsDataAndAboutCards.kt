@@ -42,9 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.BuildConfig
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.platform.DistributionInfo
 import io.appfactory.tapebrief.ui.components.ProBrassCard
@@ -63,20 +65,18 @@ fun SubscriptionSummaryCard(tier: AppTier, onManagePlan: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Plan & Studio Tier", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.settings_sub_title), style = MaterialTheme.typography.titleLarge)
                     Text(
                         text =
-                        if (isPro) {
-                            "Pro Studio active · AI briefs, Voice Vault & .ics unlocked"
-                        } else {
-                            "Free Studio · Unlimited recording & offline transcription"
-                        },
+                        stringResource(
+                            if (isPro) R.string.settings_sub_pro_desc else R.string.settings_sub_free_desc,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
-                    text = if (isPro) "PRO" else "FREE",
+                    text = stringResource(if (isPro) R.string.settings_tier_pro else R.string.settings_tier_free),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -85,7 +85,7 @@ fun SubscriptionSummaryCard(tier: AppTier, onManagePlan: () -> Unit) {
                 onClick = onManagePlan,
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
-                Text("Compare Tiers & Manage Plan")
+                Text(stringResource(R.string.settings_btn_compare_plans))
             }
         }
     }
@@ -105,35 +105,35 @@ fun DataAndPrivacySection(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Data & Privacy",
+                text = stringResource(R.string.settings_data_privacy_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             SettingsActionRow(
                 icon = Icons.Rounded.Download,
-                title = "Export Studio Backup (.json)",
-                subtitle = "Share transcripts, bookmarks & briefs as portable JSON",
+                title = stringResource(R.string.settings_export_json_title),
+                subtitle = stringResource(R.string.settings_export_json_subtitle),
                 onClick = onExportBackup,
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.DeleteSweep,
-                title = "Clear Export & Temp Cache",
-                subtitle = "Frees temporary share files without touching saved tapes",
+                title = stringResource(R.string.settings_clear_cache_title),
+                subtitle = stringResource(R.string.settings_clear_cache_subtitle),
                 onClick = onRequestClearCache,
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.Policy,
-                title = "Privacy Policy",
-                subtitle = "On-device capture & optional sync commitments",
+                title = stringResource(R.string.legal_privacy_title),
+                subtitle = stringResource(R.string.settings_privacy_subtitle),
                 onClick = onOpenPrivacy,
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.Description,
-                title = "Terms of Service",
-                subtitle = "Ownership, recording notice & studio tier terms",
+                title = stringResource(R.string.legal_terms_title),
+                subtitle = stringResource(R.string.settings_terms_subtitle),
                 onClick = onOpenTerms,
             )
         }
@@ -154,46 +154,57 @@ fun AboutAndGrowthSection(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "About & Growth",
+                text = stringResource(R.string.settings_about_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             SettingsActionRow(
                 icon = Icons.Rounded.StarRate,
-                title = "Rate TapeBrief",
-                subtitle = if (DistributionInfo.IS_FOSS) "Visit repository & releases" else "Review on Google Play",
+                title = stringResource(R.string.settings_rate_title),
+                subtitle =
+                stringResource(
+                    if (DistributionInfo.IS_FOSS) {
+                        R.string.settings_rate_foss_subtitle
+                    } else {
+                        R.string.settings_rate_play_subtitle
+                    },
+                ),
                 onClick = { openStoreOrRepo(context) },
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.Share,
-                title = "Share TapeBrief",
-                subtitle = "Recommend offline crash-safe voice notes",
+                title = stringResource(R.string.settings_share_title),
+                subtitle = stringResource(R.string.settings_share_subtitle),
                 onClick = { shareAppLink(context) },
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.Feedback,
-                title = "Send Feedback",
-                subtitle = "Report an issue or suggest a studio improvement",
+                title = stringResource(R.string.settings_feedback_title),
+                subtitle = stringResource(R.string.settings_feedback_subtitle),
                 onClick = { sendFeedbackIntent(context) },
             )
             StudioHairlineDivider()
             SettingsActionRow(
                 icon = Icons.Rounded.Description,
-                title = "Open-Source Licenses",
-                subtitle = "Apache-2.0 · Vosk · Instrument Serif · Inter · JetBrains Mono",
+                title = stringResource(R.string.legal_licenses_title),
+                subtitle = stringResource(R.string.settings_licenses_subtitle),
                 onClick = onOpenLicenses,
             )
             StudioHairlineDivider()
             Column(modifier = Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    text = stringResource(
+                        R.string.settings_version_format,
+                        BuildConfig.VERSION_NAME,
+                        BuildConfig.VERSION_CODE,
+                    ),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Distribution: ${DistributionInfo.CHANNEL}",
+                    text = stringResource(R.string.settings_distribution_format, DistributionInfo.CHANNEL),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -229,13 +240,16 @@ fun DeveloperPreviewSection(tier: AppTier, sourceLabel: String, onTogglePreview:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Developer / Preview",
+                    text = stringResource(R.string.settings_dev_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse preview options" else "Expand preview options",
+                    contentDescription =
+                    stringResource(
+                        if (expanded) R.string.settings_dev_cd_collapse else R.string.settings_dev_cd_expand,
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -251,15 +265,20 @@ fun DeveloperPreviewSection(tier: AppTier, sourceLabel: String, onTogglePreview:
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Pro Studio Preview", style = MaterialTheme.typography.bodyLarge)
-                            val readableSource =
-                                when (sourceLabel) {
-                                    "LOCAL_PREVIEW_UNLOCK" -> "Local Preview"
-                                    "PLAY_BILLING" -> "Play Billing"
-                                    else -> "Default Free"
-                                }
                             Text(
-                                text = "Preview Mode (Free <-> Pro) · $readableSource",
+                                stringResource(R.string.settings_dev_preview_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            val readableSource =
+                                stringResource(
+                                    when (sourceLabel) {
+                                        "LOCAL_PREVIEW_UNLOCK" -> R.string.settings_source_local_preview
+                                        "PLAY_BILLING" -> R.string.settings_source_play_billing
+                                        else -> R.string.settings_source_default_free
+                                    },
+                                )
+                            Text(
+                                text = stringResource(R.string.settings_dev_preview_mode_format, readableSource),
                                 style = StudioMonoText.metric,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -316,20 +335,18 @@ private fun ByokGeminiCard(enabled: Boolean, hasKey: Boolean, onUpdateByok: (Boo
     var apiKeyInput by remember { mutableStateOf("") }
     StudioHairlineDivider()
     ToggleSettingRow(
-        title = "Optional BYOK Gemini brief refinement",
+        title = stringResource(R.string.settings_byok_title),
         subtitle =
-        if (hasKey) {
-            "API key saved locally for Play brief synthesis"
-        } else {
-            "Optional on Play flavor; falls back to local engine offline"
-        },
+        stringResource(
+            if (hasKey) R.string.settings_byok_saved_subtitle else R.string.settings_byok_default_subtitle,
+        ),
         checked = enabled,
         onCheckedChange = { onUpdateByok(it, null) },
     )
     OutlinedTextField(
         value = apiKeyInput,
         onValueChange = { apiKeyInput = it },
-        label = { Text("Gemini API key (optional)") },
+        label = { Text(stringResource(R.string.settings_byok_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -340,9 +357,9 @@ private fun ByokGeminiCard(enabled: Boolean, hasKey: Boolean, onUpdateByok: (Boo
                 apiKeyInput = ""
             },
             enabled = apiKeyInput.isNotBlank(),
-        ) { Text("Save Key") }
+        ) { Text(stringResource(R.string.settings_byok_save)) }
         if (hasKey) {
-            TextButton(onClick = { onUpdateByok(false, "") }) { Text("Clear Key") }
+            TextButton(onClick = { onUpdateByok(false, "") }) { Text(stringResource(R.string.settings_byok_clear)) }
         }
     }
 }
@@ -362,18 +379,18 @@ private fun openStoreOrRepo(context: Context) {
 }
 
 private fun shareAppLink(context: Context) {
-    val shareText =
-        "Check out TapeBrief — crash-safe offline voice recording, local speech transcription & AI briefs: " +
-            "https://github.com/maansinghsidhu/tapebrief"
+    val shareText = context.getString(R.string.share_app_text)
     val intent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "TapeBrief: Voice & AI Notes")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_app_subject))
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
     runCatching {
         context.startActivity(
-            Intent.createChooser(intent, "Share TapeBrief").apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) },
+            Intent.createChooser(intent, context.getString(R.string.settings_share_title)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
         )
     }
 }
@@ -384,13 +401,15 @@ private fun sendFeedbackIntent(context: Context) {
             data = Uri.parse("mailto:")
             putExtra(
                 Intent.EXTRA_SUBJECT,
-                "TapeBrief Feedback (v${BuildConfig.VERSION_NAME} · ${DistributionInfo.CHANNEL})",
+                context.getString(R.string.feedback_subject_format, BuildConfig.VERSION_NAME, DistributionInfo.CHANNEL),
             )
         }
     val started =
         runCatching {
             context.startActivity(
-                Intent.createChooser(mail, "Send Feedback").apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) },
+                Intent.createChooser(mail, context.getString(R.string.settings_feedback_title)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
             )
         }.isSuccess
     if (!started) {

@@ -1,16 +1,39 @@
 package io.appfactory.tapebrief.domain.stt
 
+import androidx.annotation.StringRes
+import io.appfactory.tapebrief.R
+
 /** Speech engine families supported by the modular on-device bridge. */
 enum class EngineFamily(val label: String) {
     VOSK("Vosk · Kaldi"),
     WHISPER("Whisper · whisper.cpp"),
     DEMO("Demo bench"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                VOSK -> R.string.engine_family_vosk
+                WHISPER -> R.string.engine_family_whisper
+                DEMO -> R.string.engine_family_demo
+            }
 }
 
 enum class RamTier(val label: String, val minRamMb: Long) {
     LOW("Lean (< 3 GB RAM)", 0),
     MID("Balanced (3–6 GB RAM)", 3_000),
     HIGH("Studio (6 GB+ RAM)", 6_000),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                LOW -> R.string.ram_tier_low
+                MID -> R.string.ram_tier_mid
+                HIGH -> R.string.ram_tier_high
+            }
 }
 
 /** A downloadable offline speech model. Weights are fetched once, then used with zero network. */
@@ -27,6 +50,30 @@ data class SpeechModelSpec(
     val notes: String,
 ) {
     val tier: RamTier get() = RamTier.entries.last { minRamMb >= it.minRamMb }
+
+    @get:StringRes
+    val displayNameRes: Int
+        get() =
+            when (id) {
+                "vosk-small-en-us-0.15" -> R.string.model_vosk_en_small_name
+                "vosk-en-us-0.22-lgraph" -> R.string.model_vosk_en_large_name
+                "vosk-small-de-0.15" -> R.string.model_vosk_de_small_name
+                "vosk-small-es-0.42" -> R.string.model_vosk_es_small_name
+                "whisper-base-en" -> R.string.model_whisper_en_base_name
+                else -> R.string.model_whisper_en_small_name
+            }
+
+    @get:StringRes
+    val notesRes: Int
+        get() =
+            when (id) {
+                "vosk-small-en-us-0.15" -> R.string.model_vosk_en_small_notes
+                "vosk-en-us-0.22-lgraph" -> R.string.model_vosk_en_large_notes
+                "vosk-small-de-0.15" -> R.string.model_vosk_de_small_notes
+                "vosk-small-es-0.42" -> R.string.model_vosk_es_small_notes
+                "whisper-base-en" -> R.string.model_whisper_en_base_notes
+                else -> R.string.model_whisper_en_small_notes
+            }
 }
 
 /** The RAM-tiered model hub catalog. */

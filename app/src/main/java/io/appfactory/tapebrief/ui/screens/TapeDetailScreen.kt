@@ -63,8 +63,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.audio.SilenceSkipper
 import io.appfactory.tapebrief.domain.audio.WaveformMath
 import io.appfactory.tapebrief.domain.export.ExportFormat
@@ -165,7 +167,7 @@ fun TapeDetailScreen(
 private fun EmptyDetailPlaceholder(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Text(
-            text = "Select a tape from the Deck to inspect waveform, transcript, and AI brief.",
+            text = stringResource(R.string.detail_empty_placeholder),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -192,12 +194,18 @@ private fun DetailWorkspaceTabs(
         Tab(
             selected = selectedTab == 0,
             onClick = { onSelectTab(0) },
-            text = { Text("Transcript (${state.segments.size})") },
+            text = { Text(stringResource(R.string.detail_tab_transcript, state.segments.size)) },
         )
         Tab(
             selected = selectedTab == 1,
             onClick = { onSelectTab(1) },
-            text = { Text(if (state.tier == AppTier.PRO) "Brief" else "Brief · Pro") },
+            text = {
+                Text(
+                    stringResource(
+                        if (state.tier == AppTier.PRO) R.string.detail_tab_brief else R.string.detail_tab_brief_pro,
+                    ),
+                )
+            },
         )
     }
     if (selectedTab == 0) {
@@ -251,10 +259,10 @@ private fun DetailDialogs(
     if (showDelete) {
         AlertDialog(
             onDismissRequest = onDismissDelete,
-            title = { Text("Delete tape?") },
-            text = { Text("Removes audio, transcript, bookmarks, and brief from this device.") },
-            confirmButton = { Button(onClick = onConfirmDelete) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = onDismissDelete) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.detail_delete_title)) },
+            text = { Text(stringResource(R.string.detail_delete_body)) },
+            confirmButton = { Button(onClick = onConfirmDelete) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TextButton(onClick = onDismissDelete) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (showBookmark) {
@@ -279,7 +287,10 @@ private fun DetailTopBar(
     ) {
         if (showBack) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Deck")
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.cd_back_to_deck),
+                )
             }
         }
         Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
@@ -294,7 +305,7 @@ private fun DetailTopBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = tape.kind.label.uppercase(),
+                    text = stringResource(tape.kind.labelRes).uppercase(),
                     style = StudioMonoText.metric,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -302,16 +313,24 @@ private fun DetailTopBar(
             }
         }
         IconButton(onClick = onRename, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.Edit, contentDescription = "Rename tape")
+            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.cd_rename_tape))
         }
         Box {
             IconButton(onClick = { exportExpanded = true }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.Share, contentDescription = "Export transcript or audio")
+                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.cd_export_tape))
             }
             DropdownMenu(expanded = exportExpanded, onDismissRequest = { exportExpanded = false }) {
                 ExportFormat.entries.forEach { format ->
                     DropdownMenuItem(
-                        text = { Text("${format.label} (.${format.extension})") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    R.string.detail_export_item_format,
+                                    stringResource(format.labelRes),
+                                    format.extension,
+                                ),
+                            )
+                        },
                         onClick = {
                             exportExpanded = false
                             onExport(format)
@@ -321,7 +340,7 @@ private fun DetailTopBar(
             }
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.Delete, contentDescription = "Delete tape")
+            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.cd_delete_tape))
         }
     }
 }
@@ -368,31 +387,15 @@ private fun AudioTransportDeck(
                 height = if (compact) 44.dp else 84.dp,
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "${TimeCodes.clock(playback.positionMs)} / ${TimeCodes.clock(duration)}",
-                    style = StudioMonoText.timecode,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = playback.skipSilence,
-                        onClick = onToggleSkipSilence,
-                        label = {
-                            val savedText = if (savedMs >= 1_000L) " (-${savedMs / 1_000L}s)" else ""
-                            Text("Skip silence$savedText")
-                        },
-                    )
-                    AssistChip(
-                        onClick = onCycleSpeed,
-                        label = { Text("${playback.speed}×", style = StudioMonoText.metric) },
-                    )
-                }
-            }
+            TransportMetaChipsRow(
+                positionMs = playback.positionMs,
+                duration = duration,
+                skipSilence = playback.skipSilence,
+                savedMs = savedMs,
+                speed = playback.speed,
+                onToggleSkipSilence = onToggleSkipSilence,
+                onCycleSpeed = onCycleSpeed,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -421,6 +424,53 @@ private fun AudioTransportDeck(
 }
 
 @Composable
+private fun TransportMetaChipsRow(
+    positionMs: Long,
+    duration: Long,
+    skipSilence: Boolean,
+    savedMs: Long,
+    speed: Float,
+    onToggleSkipSilence: () -> Unit,
+    onCycleSpeed: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text =
+            stringResource(
+                R.string.detail_time_position_format,
+                TimeCodes.clock(positionMs),
+                TimeCodes.clock(duration),
+            ),
+            style = StudioMonoText.timecode,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = skipSilence,
+                onClick = onToggleSkipSilence,
+                label = {
+                    val labelText =
+                        if (savedMs >= 1_000L) {
+                            stringResource(R.string.detail_skip_silence_saved, savedMs / 1_000L)
+                        } else {
+                            stringResource(R.string.detail_skip_silence)
+                        }
+                    Text(labelText)
+                },
+            )
+            AssistChip(
+                onClick = onCycleSpeed,
+                label = { Text("$speed×", style = StudioMonoText.metric) },
+            )
+        }
+    }
+}
+
+@Composable
 private fun TransportButtonCluster(
     duration: Long,
     playback: io.appfactory.tapebrief.platform.audio.PlaybackState,
@@ -434,7 +484,7 @@ private fun TransportButtonCluster(
         onClick = { onSeekTo((playback.positionMs - 10_000L).coerceAtLeast(0L)) },
         modifier = Modifier.size(48.dp),
     ) {
-        Icon(Icons.Rounded.FastRewind, contentDescription = "Rewind 10 seconds")
+        Icon(Icons.Rounded.FastRewind, contentDescription = stringResource(R.string.cd_rewind_10s))
     }
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -444,7 +494,8 @@ private fun TransportButtonCluster(
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (playback.isPlaying) "Pause playback" else "Play audio",
+                contentDescription =
+                stringResource(if (playback.isPlaying) R.string.cd_pause_playback else R.string.cd_play_audio),
                 tint = MaterialTheme.colorScheme.onPrimary,
             )
         }
@@ -453,13 +504,13 @@ private fun TransportButtonCluster(
         onClick = { onSeekTo((playback.positionMs + 10_000L).coerceAtMost(duration)) },
         modifier = Modifier.size(48.dp),
     ) {
-        Icon(Icons.Rounded.FastForward, contentDescription = "Forward 10 seconds")
+        Icon(Icons.Rounded.FastForward, contentDescription = stringResource(R.string.cd_forward_10s))
     }
     IconButton(onClick = onNextBookmark, enabled = hasNextBookmark, modifier = Modifier.size(48.dp)) {
-        Icon(Icons.Rounded.SkipNext, contentDescription = "Jump to next bookmark")
+        Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.cd_next_bookmark))
     }
     IconButton(onClick = onQuickBookmark, modifier = Modifier.size(48.dp)) {
-        Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Add bookmark at playhead")
+        Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.cd_add_bookmark))
     }
 }
 
@@ -475,7 +526,7 @@ private fun BookmarkChipsRail(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AssistChip(onClick = onCustomBookmark, label = { Text("+ Label bookmark") })
+        AssistChip(onClick = onCustomBookmark, label = { Text(stringResource(R.string.detail_btn_label_bookmark)) })
         bookmarks.forEach { bm ->
             Surface(
                 shape = MaterialTheme.shapes.extraSmall,
@@ -494,7 +545,7 @@ private fun BookmarkChipsRail(
                     IconButton(onClick = { onDeleteBookmark(bm.id) }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = "Delete bookmark ${bm.label}",
+                            contentDescription = stringResource(R.string.cd_delete_bookmark, bm.label),
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -559,7 +610,7 @@ private fun TranscriptTabContent(
             OutlinedTextField(
                 value = filter,
                 onValueChange = onFilterChange,
-                placeholder = { Text("Filter transcript lines…") },
+                placeholder = { Text(stringResource(R.string.detail_filter_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -636,30 +687,28 @@ private fun EmptyTranscriptPanel(
         }
         if (tape.status == TapeStatus.TRANSCRIBING) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Text("Transcribing offline on-device…", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.detail_transcribing), style = MaterialTheme.typography.bodyMedium)
         } else if (hasInstalledModel || tape.isDemo) {
             Button(
                 onClick = onTranscribeNow,
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
-                Text("Transcribe Locally Now")
+                Text(stringResource(R.string.detail_btn_transcribe_now))
             }
             if (isPro) {
                 OutlinedButton(
                     onClick = onQueueOvernight,
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text("Queue for Overnight Charging Batch (Pro)")
+                    Text(stringResource(R.string.detail_btn_queue_overnight))
                 }
             }
         } else {
             ProBrassCard {
-                Text("No offline speech model installed yet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.detail_no_model_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text =
-                    "Download a 40 MB Vosk offline model once in Model Hub to transcribe " +
-                        "all recordings privately on-device.",
+                    text = stringResource(R.string.detail_no_model_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -668,7 +717,7 @@ private fun EmptyTranscriptPanel(
                     onClick = onOpenModelHub,
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text("Open Offline Model Hub")
+                    Text(stringResource(R.string.detail_btn_open_model_hub))
                 }
             }
         }
@@ -680,20 +729,20 @@ private fun RenameTapeDialog(currentTitle: String, onDismiss: () -> Unit, onConf
     var text by rememberSaveable(currentTitle) { mutableStateOf(currentTitle) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename Tape") },
+        title = { Text(stringResource(R.string.detail_rename_title)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                label = { Text("Title") },
+                label = { Text(stringResource(R.string.detail_rename_label)) },
             )
         },
         confirmButton = {
-            Button(onClick = { onConfirm(text) }) { Text("Save") }
+            Button(onClick = { onConfirm(text) }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

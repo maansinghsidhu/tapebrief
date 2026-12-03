@@ -1,0 +1,32 @@
+TapeBrief est un studio voix-vers-texte hors ligne anti-crash et un enregistreur privé de notes vocales avec IA, conçu pour les cours, réunions, entretiens et mémos nocturnes au calme.
+
+Pensé comme un dictaphone hors ligne avancé et un transcripteur de cours, TapeBrief transforme vos longs enregistrements en transcriptions consultables et synthèses intelligentes sans envoi dans le cloud, ni compte, ni inscription obligatoire.
+
+Contrairement aux applis de transcription cloud qui imposent des quotas mensuels ou perdent l'audio si votre téléphone redémarre, TapeBrief enregistre de manière fiable en arrière-plan et garde chaque mot en sécurité sur votre appareil.
+
+FONCTIONS PRINCIPALES (GRATUITES ET ILLIMITÉES)
+• Enregistreur anti-crash au premier plan : écrit l'audio sur disque toutes les 5 secondes pour ne jamais perdre un cours ou un entretien de deux heures si la batterie lâche ou si le système coupe les tâches.
+• Forme d'onde en direct et signets : suivez l'onde acoustique en temps réel et posez des signets horodatés pendant l'enregistrement pour marquer les moments clés.
+• Appui pour lire et saut des silences : touchez n'importe quelle ligne de la transcription pour sauter directement à cet instant audio et passez les blancs rapidement.
+• Transcription 100 % sur l'appareil : propulsée par les modèles vocaux hors ligne Vosk (Kaldi) via un Centre des modèles adapté à la RAM avec téléchargements reprenables, plus un module optionnel whisper.cpp. Le réseau n'est utilisé que si vous téléchargez un modèle.
+• Recherche instantanée en texte intégral : cherchez dans toutes vos bandes enregistrées et sautez directement aux repères temporels.
+• Exports ouverts : exportez transcriptions et audio en un geste en Markdown (.md), Sous-titres (.srt), texte brut (.txt) ou audio WAV (.wav).
+• Banc de démo cours et réunion : chargez des enregistrements d'exemple intégrés dès le premier lancement pour tester immédiatement lecture, synchro et synthèses.
+
+ATOUTS NATIFS ANDROID
+• Tuile Réglages rapides (« Mémo privé instantané ») : lancez un enregistrement privé anti-crash directement depuis le volet de notifications ou l'écran verrouillé.
+• Actions dans la notification en cours : ajoutez un +Signet ou Pause/Reprendre pendant l'enregistrement sans déverrouiller ni changer d'appli.
+• Widget Glance d'écran d'accueil : gardez vos synthèses récentes et actions en attente sur votre écran d'accueil.
+• Interface tactile Studio Chambre Noire : palette charbon OLED sombre, typographie haute lisibilité, horodatages tabulaires, affichage tablette adaptatif et couleurs dynamiques Material You optionnelles.
+
+FONCTIONS PRO STUDIO
+• Synthèses IA sur l'appareil : distillez vos transcriptions en synthèses exécutives structurées, chapitres de cours, fiches de définitions clés et actions datées avec export calendrier .ics en un geste.
+• Questions-réponses Coffre vocal sémantique local : interrogez tous vos enregistrements passés et obtenez des réponses sourcées par des citations audio cliquables [MM:SS].
+• Transcription nocturne par lots : mettez les longs enregistrements en file pour les transcrire la nuit uniquement sur secteur.
+• Sauvegarde cloud chiffrée facultative : synchronisez et sauvegardez vos transcriptions en sécurité sur Google Play.
+
+ENGAGEMENT VIE PRIVÉE ET OPEN SOURCE
+• Sans pub, sans traceur, sans analytique et sans mur de connexion.
+• La capture audio et la transcription restent 100 % hors ligne sur votre appareil.
+• La variante FOSS ne contient aucun service Google ni SDK propriétaire.
+• Open source sous licence Apache-2.0.

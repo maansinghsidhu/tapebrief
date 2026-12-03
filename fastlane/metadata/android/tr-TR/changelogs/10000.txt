@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 ilk sürüm:
+• 5 saniyelik disk yazımı ve canlı akustik dalga biçimiyle çökmeye dayanıklı ön plan kaydı
+• Cihaz içi Vosk (Kaldi) dökümü ve isteğe bağlı whisper.cpp konuşma motoru
+• Dokun-atla döküm eşitlemesi, zaman damgalı yer imleri ve sessizliği atlayan oynatma
+• Hızlı Ayarlar kartı, sürekli bildirim kontrolleri ve Glance ana ekran widget'ı
+• Pro özellikler: bölüm ve bilgi kartlı YZ özetleri, Ses Kasası Soru-Cevap ve gece toplu iş sırası

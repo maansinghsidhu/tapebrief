@@ -1,5 +1,6 @@
 package io.appfactory.tapebrief
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -10,11 +11,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.ui.AppRoot
 import io.appfactory.tapebrief.ui.LaunchCommand
 
 class MainActivity : ComponentActivity() {
     private var launchCommand by mutableStateOf<LaunchCommand?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

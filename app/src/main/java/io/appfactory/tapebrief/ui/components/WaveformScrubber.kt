@@ -27,6 +27,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -35,7 +37,9 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.Bookmark
 import io.appfactory.tapebrief.domain.model.SilenceSpan
 import io.appfactory.tapebrief.domain.time.TimeCodes
@@ -63,6 +67,7 @@ fun WaveformScrubber(
     val extras = LocalStudioExtras.current
     val outlineColor = MaterialTheme.colorScheme.outline
     val haptic = LocalHapticFeedback.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     val safeDuration = durationMs.coerceAtLeast(1L)
     val bars = remember(waveform) { if (waveform.isNotEmpty()) waveform else List(DEFAULT_BARS) { 0.14f } }
@@ -79,6 +84,14 @@ fun WaveformScrubber(
     )
     val nextBookmark = bookmarks.sortedBy { it.positionMs }.firstOrNull { it.positionMs > displayedMs + 250L }
     val fraction = (displayedMs.toFloat() / safeDuration).coerceIn(0f, 1f)
+    val a11y =
+        ScrubberA11y(
+            cd = stringResource(R.string.cd_waveform_scrubber),
+            stateDesc =
+            stringResource(R.string.waveform_state_desc, TimeCodes.clock(displayedMs), TimeCodes.clock(safeDuration)),
+            nextBookmarkLabel =
+            nextBookmark?.let { stringResource(R.string.waveform_action_next_bookmark, it.label) },
+        )
 
     val data =
         ScrubberData(
@@ -102,11 +115,16 @@ fun WaveformScrubber(
         modifier
             .fillMaxWidth()
             .height(height)
-            .scrubberSemantics(displayedMs, safeDuration, fraction, nextBookmark, onSeek)
-            .scrubberPointerInput(
+            .scrubberSemantics(
+                a11y = a11y,
+                fraction = fraction,
+                nextBookmark = nextBookmark,
+                onSeek = onSeek,
+            ).scrubberPointerInput(
                 safeDuration = safeDuration,
                 bookmarks = bookmarks,
                 detentThresholdMs = detentThresholdMs,
+                isRtl = isRtl,
                 haptic = haptic,
                 hapticsEnabled = hapticsEnabled,
                 onSeek = onSeek,
@@ -119,6 +137,8 @@ fun WaveformScrubber(
         drawScrubberTrack(data, style)
     }
 }
+
+private class ScrubberA11y(val cd: String, val stateDesc: String, val nextBookmarkLabel: String?)
 
 private class ScrubberData(
     val bars: List<Float>,
@@ -137,19 +157,19 @@ private class ScrubberStyle(
 )
 
 private fun Modifier.scrubberSemantics(
-    displayedMs: Long,
-    safeDuration: Long,
+    a11y: ScrubberA11y,
     fraction: Float,
     nextBookmark: Bookmark?,
     onSeek: (Long) -> Unit,
 ): Modifier = semantics {
-    contentDescription = "Audio waveform scrubber"
-    stateDescription = "${TimeCodes.clock(displayedMs)} of ${TimeCodes.clock(safeDuration)}"
+    contentDescription = a11y.cd
+    stateDescription = a11y.stateDesc
     progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
-    if (nextBookmark != null) {
+    val nextLabel = a11y.nextBookmarkLabel
+    if (nextBookmark != null && nextLabel != null) {
         customActions =
             listOf(
-                CustomAccessibilityAction("Jump to next bookmark (${nextBookmark.label})") {
+                CustomAccessibilityAction(nextLabel) {
                     onSeek(nextBookmark.positionMs)
                     true
                 },
@@ -162,6 +182,7 @@ private fun Modifier.scrubberPointerInput(
     safeDuration: Long,
     bookmarks: List<Bookmark>,
     detentThresholdMs: Long,
+    isRtl: Boolean,
     haptic: HapticFeedback,
     hapticsEnabled: Boolean,
     onSeek: (Long) -> Unit,
@@ -171,11 +192,13 @@ private fun Modifier.scrubberPointerInput(
     val latestBookmarks by rememberUpdatedState(bookmarks)
     val latestOnSeek by rememberUpdatedState(onSeek)
     val latestHapticsEnabled by rememberUpdatedState(hapticsEnabled)
+    val latestIsRtl by rememberUpdatedState(isRtl)
     var lastDetentId by remember { mutableLongStateOf(-1L) }
 
     return pointerInput(safeDuration, bookmarks) {
         detectTapGestures { offset ->
-            val ratio = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val rawRatio = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val ratio = if (latestIsRtl) 1f - rawRatio else rawRatio
             val target = (ratio * latestDuration).toLong()
             val snapped = snapBookmark(target, latestBookmarks, detentThresholdMs)
             if (snapped != null) {
@@ -191,14 +214,16 @@ private fun Modifier.scrubberPointerInput(
         var latestPos = 0L
         detectHorizontalDragGestures(
             onDragStart = { offset ->
-                val ratio = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val rawRatio = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val ratio = if (latestIsRtl) 1f - rawRatio else rawRatio
                 latestPos = (ratio * latestDuration).toLong()
                 lastDetentId = -1L
                 onDragState(true, latestPos)
             },
             onHorizontalDrag = { change, _ ->
                 change.consume()
-                val ratio = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val rawRatio = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val ratio = if (latestIsRtl) 1f - rawRatio else rawRatio
                 latestPos = (ratio * latestDuration).toLong()
                 onDragState(true, latestPos)
                 val hit = snapBookmark(latestPos, latestBookmarks, detentThresholdMs)
@@ -225,17 +250,22 @@ private fun Modifier.scrubberPointerInput(
 }
 
 private fun DrawScope.drawScrubberTrack(data: ScrubberData, style: ScrubberStyle) {
+    val isRtl = layoutDirection == LayoutDirection.Rtl
     val midY = size.height / 2f
     val barAreaHeight = size.height * 0.68f
+    fun xFor(fraction: Float): Float = if (isRtl) (1f - fraction) * size.width else fraction * size.width
+
     if (style.showSilenceMask) {
         style.silences.forEach { span ->
-            val startX = (span.startMs.toFloat() / data.safeDuration) * size.width
-            val endX = (span.endMs.toFloat() / data.safeDuration) * size.width
-            if (endX > startX) {
+            val x1 = xFor(span.startMs.toFloat() / data.safeDuration)
+            val x2 = xFor(span.endMs.toFloat() / data.safeDuration)
+            val leftX = minOf(x1, x2)
+            val widthPx = abs(x2 - x1)
+            if (widthPx > 0f) {
                 drawRect(
                     color = style.extras.silenceMask,
-                    topLeft = Offset(startX, size.height * 0.14f),
-                    size = Size(endX - startX, barAreaHeight),
+                    topLeft = Offset(leftX, size.height * 0.14f),
+                    size = Size(widthPx, barAreaHeight),
                 )
             }
         }
@@ -244,7 +274,8 @@ private fun DrawScope.drawScrubberTrack(data: ScrubberData, style: ScrubberStyle
     val step = size.width / data.bars.size.coerceAtLeast(1)
     val barWidth = (step * 0.62f).coerceAtLeast(1.5.dp.toPx())
     data.bars.forEachIndexed { idx, amp ->
-        val x = idx * step + (step - barWidth) / 2f
+        val rawX = idx * step + (step - barWidth) / 2f
+        val x = if (isRtl) size.width - rawX - barWidth else rawX
         val barColor =
             if ((idx + 0.5f) / data.bars.size <= data.fraction) {
                 style.extras.waveformActive
@@ -255,7 +286,7 @@ private fun DrawScope.drawScrubberTrack(data: ScrubberData, style: ScrubberStyle
         drawRoundRect(barColor, Offset(x, midY - halfH), Size(barWidth, halfH * 2f), CornerRadius(1.dp.toPx()))
     }
     data.bookmarks.forEach { bm ->
-        val bx = ((bm.positionMs.toFloat() / data.safeDuration).coerceIn(0f, 1f)) * size.width
+        val bx = xFor((bm.positionMs.toFloat() / data.safeDuration).coerceIn(0f, 1f))
         val isHighlighted = data.activeBookmarkId == bm.id
         val radius = (if (isHighlighted) 4.dp * style.detentScale else 3.5.dp).toPx()
         drawLine(
@@ -266,7 +297,7 @@ private fun DrawScope.drawScrubberTrack(data: ScrubberData, style: ScrubberStyle
         )
         drawCircle(style.extras.brassDetent, radius = radius, center = Offset(bx, 6.dp.toPx()))
     }
-    val playheadX = (data.fraction * size.width).coerceIn(1.dp.toPx(), size.width - 1.dp.toPx())
+    val playheadX = xFor(data.fraction).coerceIn(1.dp.toPx(), size.width - 1.dp.toPx())
     val needle = style.extras.playheadNeedle
     drawLine(needle, Offset(playheadX, 2.dp.toPx()), Offset(playheadX, size.height - 2.dp.toPx()), 2.dp.toPx())
     val capHalf = 4.dp.toPx()

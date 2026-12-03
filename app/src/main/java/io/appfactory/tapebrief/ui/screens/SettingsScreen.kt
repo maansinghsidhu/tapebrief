@@ -1,26 +1,39 @@
 package io.appfactory.tapebrief.ui.screens
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,13 +43,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.data.preferences.StudioThemeMode
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.stt.RamTierAdvisor
 import io.appfactory.tapebrief.domain.stt.SpeechModelSpec
 import io.appfactory.tapebrief.platform.AccountState
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.ui.StudioPolicyDocument
 import io.appfactory.tapebrief.ui.components.StudioHairlineDivider
@@ -72,6 +91,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteAccountStep by rememberSaveable { mutableIntStateOf(0) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingsScrollableColumn(
         state = state,
@@ -82,6 +102,7 @@ fun SettingsScreen(
         onModelAction = onModelAction,
         onProcessQueuedNow = onProcessQueuedNow,
         onLoadDemoBench = onLoadDemoBench,
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onSyncNow = onSyncNow,
         onRestoreCloud = onRestoreCloud,
         onRequestSignOut = { showLogoutDialog = true },
@@ -98,6 +119,7 @@ fun SettingsScreen(
         showLogoutDialog = showLogoutDialog,
         deleteAccountStep = deleteAccountStep,
         showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
         onDismissLogout = { showLogoutDialog = false },
         onConfirmLogout = {
             showLogoutDialog = false
@@ -117,6 +139,7 @@ fun SettingsScreen(
             showClearCacheDialog = false
             onClearTemporaryCache()
         },
+        onDismissLanguage = { showLanguageDialog = false },
     )
 }
 
@@ -130,6 +153,7 @@ private fun SettingsScrollableColumn(
     onModelAction: (SpeechModelSpec, ModelAction) -> Unit,
     onProcessQueuedNow: () -> Unit,
     onLoadDemoBench: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onSyncNow: () -> Unit,
     onRestoreCloud: () -> Unit,
     onRequestSignOut: () -> Unit,
@@ -149,7 +173,11 @@ private fun SettingsScrollableColumn(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Studio Settings", style = MaterialTheme.typography.headlineLarge)
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() },
+        )
 
         SettingsAccountAndSyncCard(
             state = state,
@@ -171,6 +199,8 @@ private fun SettingsScrollableColumn(
             onProcessQueuedNow = onProcessQueuedNow,
             onLoadDemoBench = onLoadDemoBench,
         )
+
+        LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
 
         DataAndPrivacySection(
             onExportBackup = onExportLocalBackup,
@@ -199,6 +229,7 @@ private fun SettingsConfirmationDialogs(
     showLogoutDialog: Boolean,
     deleteAccountStep: Int,
     showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
     onDismissDelete: () -> Unit,
@@ -209,6 +240,7 @@ private fun SettingsConfirmationDialogs(
     onVerifyWithPassword: (String) -> Unit,
     onDismissClearCache: () -> Unit,
     onConfirmClearCache: () -> Unit,
+    onDismissLanguage: () -> Unit,
 ) {
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
@@ -240,25 +272,26 @@ private fun SettingsConfirmationDialogs(
             onConfirmClear = onConfirmClearCache,
         )
     }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
+    }
 }
 
 @Composable
 private fun SpeechModelHubSection(state: SettingsUiState, onModelAction: (SpeechModelSpec, ModelAction) -> Unit) {
-    val tierLabel = RamTierAdvisor.tierFor(state.totalRamMb).label
+    val tierLabel = stringResource(RamTierAdvisor.tierFor(state.totalRamMb).labelRes)
     val usedMb = state.storageUsedBytes / (1_024L * 1_024L)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Offline Speech Model Hub", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.settings_model_hub_title), style = MaterialTheme.typography.headlineSmall)
         Text(
-            text = "Device RAM: ${state.totalRamMb} MB ($tierLabel) · Stored locally: $usedMb MB",
+            text = stringResource(R.string.settings_model_hub_stats, state.totalRamMb, tierLabel, usedMb),
             style = StudioMonoText.metric,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!state.isWhisperNativeAvailable) {
             Text(
-                text =
-                "Note: Vosk (Kaldi) runs natively on this build. Whisper GGML weights can be " +
-                    "downloaded and stored for the optional whisper.cpp native module.",
+                text = stringResource(R.string.settings_model_hub_whisper_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -311,33 +344,39 @@ private fun ModelSpecRow(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = spec.displayName,
+                        text = stringResource(spec.displayNameRes),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${spec.family.label} · ${spec.sizeMb} MB · ${spec.tier.label}",
+                        text =
+                        stringResource(
+                            R.string.settings_model_meta_format,
+                            stringResource(spec.family.labelRes),
+                            spec.sizeMb,
+                            stringResource(spec.tier.labelRes),
+                        ),
                         style = StudioMonoText.metric,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (isActive) {
                     Text(
-                        text = "ACTIVE",
+                        text = stringResource(R.string.settings_model_active),
                         style = StudioMonoText.metric,
                         color = MaterialTheme.colorScheme.tertiary,
                     )
                 }
             }
             Text(
-                text = spec.notes,
+                text = stringResource(spec.notesRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!fitsRam) {
                 Text(
-                    text = "Exceeds recommended RAM (${spec.minRamMb} MB)",
+                    text = stringResource(R.string.settings_model_ram_warning, spec.minRamMb),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -367,18 +406,30 @@ private fun ModelSpecActionsRow(
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             downloadProgress != null -> {
-                OutlinedButton(onClick = { onAction(ModelAction.CANCEL) }) { Text("Pause") }
+                OutlinedButton(onClick = { onAction(ModelAction.CANCEL) }) {
+                    Text(stringResource(R.string.action_pause))
+                }
             }
             isInstalled -> {
                 if (!isActive) {
-                    Button(onClick = { onAction(ModelAction.ACTIVATE) }) { Text("Set Active") }
+                    Button(onClick = { onAction(ModelAction.ACTIVATE) }) {
+                        Text(stringResource(R.string.settings_model_btn_activate))
+                    }
                 }
-                OutlinedButton(onClick = { onAction(ModelAction.DELETE) }) { Text("Remove") }
+                OutlinedButton(onClick = { onAction(ModelAction.DELETE) }) {
+                    Text(stringResource(R.string.settings_model_btn_remove))
+                }
             }
             else -> {
                 Button(onClick = { onAction(ModelAction.DOWNLOAD) }) {
                     val partialMb = partialBytes / (1_024L * 1_024L)
-                    Text(if (partialMb > 0) "Resume (${partialMb}MB)" else "Download")
+                    Text(
+                        if (partialMb > 0) {
+                            stringResource(R.string.settings_model_btn_resume, partialMb)
+                        } else {
+                            stringResource(R.string.settings_model_btn_download)
+                        },
+                    )
                 }
             }
         }
@@ -398,7 +449,7 @@ private fun StudioPreferencesSection(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Studio Preferences", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_prefs_title), style = MaterialTheme.typography.titleMedium)
             ThemeAndCategoryPreferences(state = state, onUpdatePreference = onUpdatePreference)
             StudioHairlineDivider()
             PlaybackAndQueuePreferences(
@@ -421,18 +472,18 @@ private fun ThemeAndCategoryPreferences(state: SettingsUiState, onUpdatePreferen
             FilterChip(
                 selected = state.preferences.themeMode == mode,
                 onClick = { onUpdatePreference(StudioPreferencePatch(themeMode = mode)) },
-                label = { Text(mode.label, maxLines = 1) },
+                label = { Text(stringResource(mode.labelRes), maxLines = 1) },
             )
         }
     }
     ToggleSettingRow(
-        title = "Material You dynamic colors",
-        subtitle = "Off by default to preserve Analog Tape Obsidian + Vermilion identity",
+        title = stringResource(R.string.settings_dynamic_color_title),
+        subtitle = stringResource(R.string.settings_dynamic_color_subtitle),
         checked = state.preferences.dynamicColor,
         onCheckedChange = { onUpdatePreference(StudioPreferencePatch(dynamicColor = it)) },
     )
     StudioHairlineDivider()
-    Text("Default recording category", style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(R.string.settings_default_kind_label), style = MaterialTheme.typography.bodyLarge)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -441,7 +492,7 @@ private fun ThemeAndCategoryPreferences(state: SettingsUiState, onUpdatePreferen
             FilterChip(
                 selected = state.preferences.defaultKind == kind,
                 onClick = { onUpdatePreference(StudioPreferencePatch(defaultKind = kind)) },
-                label = { Text(kind.label, maxLines = 1) },
+                label = { Text(stringResource(kind.labelRes), maxLines = 1) },
             )
         }
     }
@@ -455,15 +506,15 @@ private fun PlaybackAndQueuePreferences(
     onLoadDemoBench: () -> Unit,
 ) {
     ToggleSettingRow(
-        title = "Auto-transcribe finished recordings",
-        subtitle = "Runs offline speech recognition immediately after Stop & Save",
+        title = stringResource(R.string.settings_auto_transcribe_title),
+        subtitle = stringResource(R.string.settings_auto_transcribe_subtitle),
         checked = state.preferences.autoTranscribe,
         onCheckedChange = { onUpdatePreference(StudioPreferencePatch(autoTranscribe = it)) },
     )
     StudioHairlineDivider()
     ToggleSettingRow(
-        title = "Overnight charging-only batch queue (Pro)",
-        subtitle = "Defers transcription until device is charging & idle (${state.queuedCount} queued)",
+        title = stringResource(R.string.settings_overnight_queue_title),
+        subtitle = stringResource(R.string.settings_overnight_queue_subtitle, state.queuedCount),
         checked = state.preferences.overnightQueue,
         enabled = state.tier == AppTier.PRO,
         onCheckedChange = { onUpdatePreference(StudioPreferencePatch(overnightQueue = it)) },
@@ -473,20 +524,20 @@ private fun PlaybackAndQueuePreferences(
             onClick = onProcessQueuedNow,
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
-            Text("Process ${state.queuedCount} Queued Tape(s) Now")
+            Text(stringResource(R.string.settings_btn_process_queued, state.queuedCount))
         }
     }
     StudioHairlineDivider()
     ToggleSettingRow(
-        title = "Skip silence by default",
-        subtitle = "Jumps over pauses longer than 1.2 s during playback",
+        title = stringResource(R.string.settings_skip_silence_title),
+        subtitle = stringResource(R.string.settings_skip_silence_subtitle),
         checked = state.preferences.skipSilence,
         onCheckedChange = { onUpdatePreference(StudioPreferencePatch(skipSilence = it)) },
     )
     StudioHairlineDivider()
     ToggleSettingRow(
-        title = "Tactile waveform & bookmark haptics",
-        subtitle = "Bookmark detent ticks and REC transport confirmation",
+        title = stringResource(R.string.settings_haptics_title),
+        subtitle = stringResource(R.string.settings_haptics_subtitle),
         checked = state.preferences.hapticsEnabled,
         onCheckedChange = { onUpdatePreference(StudioPreferencePatch(hapticsEnabled = it)) },
     )
@@ -495,8 +546,108 @@ private fun PlaybackAndQueuePreferences(
         onClick = onLoadDemoBench,
         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
     ) {
-        Text("Load Demo Lecture, Meeting & Memo")
+        Text(stringResource(R.string.settings_btn_load_demo))
     }
+}
+
+@Composable
+private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onOpenLanguagePicker),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

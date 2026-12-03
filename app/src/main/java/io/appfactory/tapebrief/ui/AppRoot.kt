@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -42,12 +43,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.tapebrief.AppContainer
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.platform.recorder.RecorderService
 import io.appfactory.tapebrief.ui.screens.AuthScreen
@@ -75,6 +78,16 @@ enum class StudioDestination(val label: String) {
     DECK("Deck"),
     VAULT("Vault"),
     SETTINGS("Settings"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                DECK -> R.string.nav_deck
+                VAULT -> R.string.nav_vault
+                SETTINGS -> R.string.nav_settings
+            }
 }
 
 enum class SettingsSubRoute {
@@ -427,7 +440,7 @@ private fun StudioShellScaffold(
                         containerColor = extras.recLamp,
                         contentColor = extras.recContent,
                     ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = "Start new tape recording")
+                        Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.cd_start_new_tape))
                     }
                 }
             },
@@ -770,11 +783,12 @@ private fun requestNotificationsIfNeeded(context: android.content.Context, launc
 private fun StudioBottomBar(destination: StudioDestination, onSelect: (StudioDestination) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         StudioDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = destination == dest,
                 onClick = { onSelect(dest) },
-                icon = { Icon(destinationIcon(dest), contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(destinationIcon(dest), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -784,11 +798,12 @@ private fun StudioBottomBar(destination: StudioDestination, onSelect: (StudioDes
 private fun StudioNavRail(destination: StudioDestination, onSelect: (StudioDestination) -> Unit) {
     NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
         StudioDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationRailItem(
                 selected = destination == dest,
                 onClick = { onSelect(dest) },
-                icon = { Icon(destinationIcon(dest), contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(destinationIcon(dest), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

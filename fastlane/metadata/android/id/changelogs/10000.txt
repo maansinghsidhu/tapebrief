@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 rilis awal:
+• Perekaman latar depan tahan-crash (simpan tiap 5 detik) & bentuk gelombang langsung
+• Transkripsi Vosk (Kaldi) di perangkat dan mesin opsional whisper.cpp
+• Sinkronisasi ketuk-untuk-lompat, penanda berstempel waktu, & pemutaran lewati-hening
+• Ubin Pengaturan Cepat, kontrol notifikasi berkelanjutan, & widget Glance
+• Fitur Pro: ringkasan AI dengan bab & kartu flash, tanya jawab Brankas Suara, & batch semalaman

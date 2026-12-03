@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 uscita iniziale:
+• Registrazione anti-crash in primo piano con salvataggio ogni 5 secondi e forma d'onda live
+• Trascrizione sul dispositivo Vosk (Kaldi) e motore vocale opzionale whisper.cpp
+• Sincronia tocca-per-cercare, segnalibri con timestamp e salto silenzi in riproduzione
+• Riquadro Impostazioni rapide, controlli nella notifica e widget Home Glance
+• Funzioni Pro: brief IA con capitoli e flashcard, Q&A Archivio vocale e batch notturno

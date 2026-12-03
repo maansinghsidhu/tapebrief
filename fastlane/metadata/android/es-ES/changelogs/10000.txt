@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 lanzamiento inicial:
+• Grabación en primer plano segura con guardado en disco cada 5s y forma de onda
+• Transcripción local con Vosk (Kaldi) y motor opcional whisper.cpp
+• Sincronización con toque para buscar, marcadores y salto de silencios
+• Mosaico de Ajustes Rápidos, controles en notificación y widget Glance
+• Funciones Pro: resúmenes IA con capítulos y tarjetas, Bóveda de voz y cola nocturna

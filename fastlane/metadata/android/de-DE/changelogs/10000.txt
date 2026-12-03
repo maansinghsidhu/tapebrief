@@ -1,0 +1,6 @@
+TapeBrief v1.0.0 Erstveröffentlichung:
+• Absturzsichere Vordergrund-Aufnahme mit 5-Sekunden-Datensicherung und Live-Wellenform
+• Lokale Vosk-(Kaldi-)Transkription und optionales whisper.cpp-Sprachmodul
+• Tippen-zum-Springen im Transkript, zeitgestempelte Lesezeichen und Stille-Überspringen
+• Schnelleinstellungen-Kachel, Benachrichtigungssteuerung und Glance-Startbildschirm-Widget
+• Pro-Funktionen: KI-Briefs mit Kapiteln & Lernkarten, Sprachtresor-Q&A und Nacht-Stapelverarbeitung

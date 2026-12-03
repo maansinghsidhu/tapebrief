@@ -1,0 +1,32 @@
+TapeBrief adalah studio perekam suara-ke-teks offline tahan-crash dan perekam catatan suara AI privat yang dirancang untuk kuliah, rapat, wawancara, dan memo larut malam yang tenang.
+
+Dirancang sebagai perekam suara offline dan transkriber kuliah tingkat lanjut, TapeBrief mengubah rekaman panjang menjadi transkrip yang dapat dicari dan ringkasan cerdas tanpa unggahan cloud, akun, atau pendaftaran wajib.
+
+Berbeda dengan aplikasi transkripsi cloud yang membatasi Anda dengan kuota menit bulanan atau kehilangan audio saat ponsel dimulai ulang, TapeBrief merekam secara andal di latar belakang dan menjaga setiap kata tetap aman di perangkat Anda.
+
+FITUR INTI (GRATIS & TANPA BATAS)
+• Perekam Latar Depan Tahan-Crash: Menyimpan audio ke disk setiap 5 detik sehingga kuliah atau wawancara berdurasi dua jam tidak pernah hilang jika baterai habis atau sistem menghentikan tugas latar belakang.
+• Bentuk Gelombang Langsung & Penanda: Pantau bentuk gelombang akustik bergulir secara real time dan pasang penanda berstempel waktu di tengah rekaman untuk menandai momen penting.
+• Ketuk untuk Lompat & Lewati Hening: Ketuk baris mana pun dalam transkrip untuk langsung menuju momen tersebut dalam audio, dan lewati jeda panjang dengan pemutaran skip-silence.
+• Transkripsi 100% di Perangkat: Didukung model suara offline Vosk (Kaldi) melalui Pusat Model bertingkat RAM dengan unduhan yang dapat dilanjutkan, plus modul opsional whisper.cpp. Jaringan hanya digunakan saat Anda memilih mengunduh model.
+• Pencarian Teks Penuh Instan: Cari di setiap pita yang direkam dan langsung lompat ke stempel waktu yang cocok.
+• Ekspor Terbuka: Ekspor transkrip dan audio dalam satu ketukan sebagai Markdown (.md), Takarir (.srt), teks biasa (.txt), atau audio WAV (.wav).
+• Meja Uji Kuliah & Rapat Demo: Muat contoh rekaman bawaan dalam satu ketukan saat pertama kali dibuka untuk langsung menguji pemutaran, sinkronisasi transkrip, dan ringkasan.
+
+EKSTRA ANDROID NATIVE
+• Ubin Pengaturan Cepat ("Memo Privat Instan"): Mulai rekaman privat tahan-crash langsung dari panel notifikasi atau layar kunci Anda.
+• Kontrol Notifikasi Berkelanjutan: Tambahkan +Penanda atau Jeda/Lanjutkan saat merekam tanpa membuka kunci layar atau berpindah aplikasi.
+• Widget Layar Beranda Glance: Tampilkan ringkasan terbaru dan tugas tindakan tertunda langsung di layar beranda.
+• UI Studio Darkroom Taktil: Palet arang gelap-OLED dengan tipografi kontras tinggi, kode waktu tabular, tata letak tablet adaptif, dan warna wallpaper Material You opsional.
+
+FITUR PRO STUDIO
+• Ringkasan AI di Perangkat: Sarikan transkrip menjadi ringkasan eksekutif terstruktur, bab kuliah, kartu flash definisi penting, dan tugas tindakan dengan tenggat serta ekspor kalender .ics 1-ketuk.
+• Tanya Jawab Brankas Suara Semantik Lokal: Ajukan pertanyaan di seluruh rekaman lama Anda dan dapatkan jawaban berbasis kutipan stempel waktu audio [MM:SS] yang dapat diklik.
+• Transkripsi Batch Semalaman: Antrekan rekaman panjang untuk transkripsi semalaman khusus saat mengisi daya.
+• Cadangan Cloud Terenkripsi Opsional: Sinkronkan dan cadangkan transkrip secara aman di Google Play.
+
+JANJI PRIVASI & SUMBER TERBUKA
+• Tanpa iklan, tanpa pelacak, tanpa analitik, dan tanpa dinding akun atau pendaftaran.
+• Perekaman audio dan transkripsi tetap 100% offline di perangkat Anda.
+• Varian FOSS berisi nol layanan Google atau SDK berpemilik.
+• Sumber terbuka di bawah lisensi Apache-2.0.

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.domain.audio.WaveformMath
 import io.appfactory.tapebrief.domain.model.Bookmark
@@ -89,7 +90,8 @@ fun LiveRecorderTape(
             )
         }
 
-        // Right-aligned scrolling bars (tape feeds right-to-left)
+        // Scrolling bars (newest samples appear adjacent to the recording head)
+        val isRtl = layoutDirection == LayoutDirection.Rtl
         val step = size.width / slotCount
         val barWidth = (step * 0.62f).coerceAtLeast(1.5.dp.toPx())
         val visible = recentLevels.takeLast(slotCount)
@@ -98,7 +100,8 @@ fun LiveRecorderTape(
 
         visible.forEachIndexed { i, level ->
             val slot = startSlot + i
-            val x = slot * step + (step - barWidth) / 2f
+            val rawX = slot * step + (step - barWidth) / 2f
+            val x = if (isRtl) size.width - rawX - barWidth else rawX
             val halfH = (level.coerceIn(0.04f, 1f) * size.height * 0.42f).coerceAtLeast(2.dp.toPx())
             drawRoundRect(
                 color = barColor,
@@ -114,7 +117,8 @@ fun LiveRecorderTape(
             if (bm.positionMs in windowStart..elapsedMs) {
                 val ageMs = elapsedMs - bm.positionMs
                 val rawX = size.width - (ageMs.toFloat() / windowMs) * size.width
-                val x = rawX.coerceIn(2.dp.toPx(), size.width - 2.dp.toPx())
+                val directedX = if (isRtl) size.width - rawX else rawX
+                val x = directedX.coerceIn(2.dp.toPx(), size.width - 2.dp.toPx())
                 drawLine(
                     color = extras.brassDetent,
                     start = Offset(x, 6.dp.toPx()),
@@ -129,8 +133,8 @@ fun LiveRecorderTape(
             }
         }
 
-        // Stationary recording head line on the right edge
-        val headX = size.width - 2.dp.toPx()
+        // Stationary recording head line on the trailing edge
+        val headX = if (isRtl) 2.dp.toPx() else size.width - 2.dp.toPx()
         drawLine(
             color = extras.playheadNeedle,
             start = Offset(headX, 0f),
