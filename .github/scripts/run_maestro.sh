@@ -45,12 +45,11 @@ fi
 
 # Collect named button screenshots into maestro-artifacts/buttons/<nn>_<screen>_<action>.png
 echo "Searching for Maestro screenshots..."
-find . "$HOME/.maestro" -type f -name '*.png' 2>/dev/null || true
 while IFS= read -r -d '' png; do
   base=$(basename "$png")
   clean="${base#*btn_}"
   cp -f "$png" "maestro-artifacts/buttons/$clean"
-done < <(find . "$HOME/.maestro" -type f -name '*btn_*.png' -print0 2>/dev/null || true)
+done < <(find maestro-artifacts/debug "$HOME/.maestro" -type f -name '*btn_*.png' -print0 2>/dev/null || true)
 find . .maestro -maxdepth 2 -type f -name '*btn_*.png' -delete 2>/dev/null || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true

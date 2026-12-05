@@ -64,7 +64,7 @@ appId: io.appfactory.tapebrief
     timeout: 10000
 - tapOn: "Switch Back to Free Tier"
 - extendedWaitUntil:
-    visible: "FREE TIER"
+    visible: "Try Pro Studio Preview \\(Free\\)"
     timeout: 5000
 - takeScreenshot: btn_25_subscription_tiers
 
