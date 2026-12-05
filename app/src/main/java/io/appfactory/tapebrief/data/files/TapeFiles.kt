@@ -2,10 +2,14 @@ package io.appfactory.tapebrief.data.files
 
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicInteger
 
 /** On-disk layout for a tape: `files/tapes/<folder>/{chunks/, levels.bin, audio.wav}`. */
 class TapeFiles(private val root: File) {
-    fun newTapeDir(stamp: Long): File = File(root, "tape_$stamp").apply { mkdirs() }
+    private val dirSeq = AtomicInteger(0)
+
+    fun newTapeDir(stamp: Long): File =
+        File(root, "tape_${stamp}_${dirSeq.incrementAndGet()}").apply { mkdirs() }
 
     fun chunkDir(tapeDir: File): File = File(tapeDir, "chunks")
 

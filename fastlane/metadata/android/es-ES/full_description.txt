@@ -23,7 +23,7 @@ FUNCIONES DE PRO STUDIO
 • Resúmenes IA en el dispositivo: destila transcripciones en resúmenes ejecutivos estructurados, capítulos de clase, tarjetas de definiciones clave y tareas con fecha y exportación .ics al calendario en un toque.
 • Preguntas en Bóveda de voz semántica local: haz preguntas sobre todas tus grabaciones anteriores y obtén respuestas fundamentadas en citas clicables [MM:SS].
 • Transcripción nocturna por lotes: pon grabaciones largas en cola para transcribirlas por la noche solo mientras el teléfono carga.
-• Respaldo cifrado opcional en la nube: sincroniza y respalda transcripciones de forma segura en Google Play.
+• Respaldo opcional en la nube (protegido por TLS y Firestore): sincroniza y respalda transcripciones de forma segura en Google Play.
 
 COMPROMISO DE PRIVACIDAD Y CÓDIGO ABIERTO
 • Sin anuncios, sin rastreadores, sin analíticas y sin muro de cuenta o inicio de sesión.

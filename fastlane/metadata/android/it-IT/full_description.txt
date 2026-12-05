@@ -23,7 +23,7 @@ FUNZIONALITÀ PRO STUDIO
 • Brief IA sul dispositivo: Distilla le trascrizioni in riassunti esecutivi strutturati, capitoli delle lezioni, flashcard con definizioni chiave e attività con scadenze ed esportazione calendario .ics con 1 tocco.
 • Q&A Archivio vocale semantico locale: Fai domande su tutte le tue registrazioni passate e ottieni risposte con citazioni cliccabili [MM:SS].
 • Trascrizione batch notturna: Accoda registrazioni lunghe per l'elaborazione notturna solo durante la ricarica.
-• Backup cloud crittografato facoltativo: Sincronizza e salva le trascrizioni su Google Play.
+• Backup cloud facoltativo (protetto via TLS e Firestore): Sincronizza e salva le trascrizioni su Google Play.
 
 PRIVACY E PROMESSA OPEN SOURCE
 • Zero pubblicità, zero tracker, zero analisi e nessun obbligo di account.

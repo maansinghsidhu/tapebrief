@@ -23,7 +23,7 @@ FITUR PRO STUDIO
 • Ringkasan AI di Perangkat: Sarikan transkrip menjadi ringkasan eksekutif terstruktur, bab kuliah, kartu flash definisi penting, dan tugas tindakan dengan tenggat serta ekspor kalender .ics 1-ketuk.
 • Tanya Jawab Brankas Suara Semantik Lokal: Ajukan pertanyaan di seluruh rekaman lama Anda dan dapatkan jawaban berbasis kutipan stempel waktu audio [MM:SS] yang dapat diklik.
 • Transkripsi Batch Semalaman: Antrekan rekaman panjang untuk transkripsi semalaman khusus saat mengisi daya.
-• Cadangan Cloud Terenkripsi Opsional: Sinkronkan dan cadangkan transkrip secara aman di Google Play.
+• Cadangan Cloud Opsional (dilindungi TLS & Firestore): Sinkronkan dan cadangkan transkrip secara aman di Google Play.
 
 JANJI PRIVASI & SUMBER TERBUKA
 • Tanpa iklan, tanpa pelacak, tanpa analitik, dan tanpa dinding akun atau pendaftaran.

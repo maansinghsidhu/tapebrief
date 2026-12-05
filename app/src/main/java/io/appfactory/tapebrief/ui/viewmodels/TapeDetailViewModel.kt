@@ -172,24 +172,48 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     fun generateOrToggleBrief(tapeId: Long, toggleActionIndex: Int? = null) {
         viewModelScope.launch {
             if (toggleActionIndex != null) {
-                container.briefRepository.toggleAction(tapeId, toggleActionIndex)
-                BriefBoardWidgetUpdater.refreshAll(container.appContext)
+                runCatching {
+                    container.briefRepository.toggleAction(tapeId, toggleActionIndex)
+                    BriefBoardWidgetUpdater.refreshAll(container.appContext)
+                }.onFailure { err ->
+                    if (err is kotlinx.coroutines.CancellationException) throw err
+                    message.value =
+                        err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_export_failed)
+                }
                 return@launch
             }
             isBriefBusy.value = true
-            val result = container.briefRepository.generateBrief(tapeId)
-            BriefBoardWidgetUpdater.refreshAll(container.appContext)
-            message.value =
-                if (result != null) {
-                    AppLocaleManager.getString(container.appContext, R.string.msg_brief_generated, result.engineLabel)
-                } else {
-                    AppLocaleManager.getString(container.appContext, R.string.msg_brief_needs_transcript)
-                }
-            isBriefBusy.value = false
+            try {
+                val result = container.briefRepository.generateBrief(tapeId)
+                BriefBoardWidgetUpdater.refreshAll(container.appContext)
+                message.value =
+                    if (result != null) {
+                        AppLocaleManager.getString(
+                            container.appContext,
+                            R.string.msg_brief_generated,
+                            result.engineLabel,
+                        )
+                    } else {
+                        AppLocaleManager.getString(container.appContext, R.string.msg_brief_needs_transcript)
+                    }
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (err: Exception) {
+                message.value =
+                    err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_brief_needs_transcript)
+            } finally {
+                isBriefBusy.value = false
+            }
         }
+    }
+
+    override fun onCleared() {
+        player.release()
+        super.onCleared()
     }
 
     fun shareExport(format: ExportFormat?) {

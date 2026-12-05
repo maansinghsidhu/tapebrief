@@ -7,6 +7,10 @@ import io.appfactory.tapebrief.data.local.TapeDatabase
 import io.appfactory.tapebrief.data.repository.BriefRepository
 import io.appfactory.tapebrief.data.repository.DemoBenchSeeder
 import io.appfactory.tapebrief.data.repository.RecordingStore
+import io.appfactory.tapebrief.data.repository.StudioBackupCodec
+import io.appfactory.tapebrief.data.repository.StudioBackupPayload
+import io.appfactory.tapebrief.data.repository.StudioBackupRepository
+import io.appfactory.tapebrief.data.repository.TapeBackupRecord
 import io.appfactory.tapebrief.data.repository.TapeRepository
 import io.appfactory.tapebrief.data.repository.VaultSearchRepository
 import io.appfactory.tapebrief.domain.audio.ChunkedPcmWriter
@@ -173,5 +177,39 @@ class TapeRepositoryAndStoreTest {
         assertEquals(DemoScripts.all.size, firstIds.size)
         assertEquals(firstIds, secondIds)
         assertEquals(DemoScripts.all.size, db.tapeDao().allTapes().size)
+    }
+
+    @Test
+    fun tapeFiles_and_recoverInterrupted_and_backupRestore_areCollisionAndBoundsSafe() = runBlocking {
+        val dir1 = files.newTapeDir(12345L)
+        val dir2 = files.newTapeDir(12345L)
+        assertTrue(dir1.absolutePath != dir2.absolutePath)
+
+        val (activeId, _) = recordingStore.createRecording(TapeKind.MEMO, "Active")
+        val (staleId, _) = recordingStore.createRecording(TapeKind.MEMO, "Stale")
+        recordingStore.recoverInterrupted(excludeTapeIds = setOf(activeId))
+        assertNotNull(tapeRepository.tape(activeId))
+        assertNull(tapeRepository.tape(staleId))
+
+        val backupRepo = StudioBackupRepository(database = db)
+        val extremePayload =
+            StudioBackupPayload(
+                exportedAtMs = 1_000L,
+                tapes =
+                listOf(
+                    TapeBackupRecord(
+                        title = "Restored",
+                        kind = TapeKind.LECTURE.name,
+                        status = TapeStatus.SAVED.name,
+                        createdAtMillis = Long.MAX_VALUE,
+                        durationMs = -500L,
+                    ),
+                ),
+            )
+        val count = backupRepo.restoreFromJson(StudioBackupCodec.encode(extremePayload)).getOrThrow()
+        assertEquals(1, count)
+        val restored = db.tapeDao().allTapes().first { it.title == "Restored" }
+        assertTrue(restored.createdAtMillis in 0L..4_102_444_800_000L)
+        assertEquals(0L, restored.durationMs)
     }
 }

@@ -23,7 +23,7 @@ FONCTIONS PRO STUDIO
 • Synthèses IA sur l'appareil : distillez vos transcriptions en synthèses exécutives structurées, chapitres de cours, fiches de définitions clés et actions datées avec export calendrier .ics en un geste.
 • Questions-réponses Coffre vocal sémantique local : interrogez tous vos enregistrements passés et obtenez des réponses sourcées par des citations audio cliquables [MM:SS].
 • Transcription nocturne par lots : mettez les longs enregistrements en file pour les transcrire la nuit uniquement sur secteur.
-• Sauvegarde cloud chiffrée facultative : synchronisez et sauvegardez vos transcriptions en sécurité sur Google Play.
+• Sauvegarde cloud facultative (protégée par TLS et Firestore) : synchronisez et sauvegardez vos transcriptions en sécurité sur Google Play.
 
 ENGAGEMENT VIE PRIVÉE ET OPEN SOURCE
 • Sans pub, sans traceur, sans analytique et sans mur de connexion.

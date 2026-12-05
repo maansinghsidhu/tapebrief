@@ -10,31 +10,17 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import io.appfactory.tapebrief.AppContainer
 import io.appfactory.tapebrief.TapeBriefApplication
-import io.appfactory.tapebrief.data.files.LevelTrack
-import io.appfactory.tapebrief.domain.audio.ChunkedPcmWriter
-import io.appfactory.tapebrief.domain.audio.WaveformMath
-import io.appfactory.tapebrief.domain.demo.DemoScripts
 import io.appfactory.tapebrief.domain.model.Bookmark
 import io.appfactory.tapebrief.domain.model.TapeKind
-import io.appfactory.tapebrief.platform.stt.DemoBenchEngine
-import io.appfactory.tapebrief.platform.widget.BriefBoardWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -55,8 +41,6 @@ class RecorderService : Service() {
 
     @Volatile private var activeTitle: String = ""
 
-    @Volatile private var activeIsBench: Boolean = false
-
     @Volatile private var currentElapsedMs: Long = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -73,16 +57,17 @@ class RecorderService : Service() {
 
     private fun handleStart(intent: Intent) {
         if (captureJob?.isActive == true) return
-        val container = (application as? TapeBriefApplication)?.appContainer ?: return
+        val container = (application as? TapeBriefApplication)?.appContainer
+        if (container == null) {
+            stopSelf()
+            return
+        }
         val kind =
             runCatching { TapeKind.valueOf(intent.getStringExtra(EXTRA_KIND) ?: TapeKind.MEMO.name) }
                 .getOrDefault(TapeKind.MEMO)
-        val isBench = intent.getBooleanExtra(EXTRA_BENCH, false)
-        val benchKey = intent.getStringExtra(EXTRA_BENCH_KEY) ?: DemoScripts.lecture.key
-        val title = resolveTitle(intent.getStringExtra(EXTRA_TITLE), kind, isBench)
+        val title = resolveTitle(intent.getStringExtra(EXTRA_TITLE), kind)
 
-        if (!isBench &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             container.recordingSession.fail("Microphone permission is required to record.")
@@ -90,8 +75,9 @@ class RecorderService : Service() {
             return
         }
 
-        val notification = RecorderNotifications.buildRecorderNotification(this, title, 0L, paused = false, isBench)
-        if (!startForegroundCompat(isBench, notification)) {
+        val notification =
+            RecorderNotifications.buildRecorderNotification(this, title, 0L, paused = false, isBench = false)
+        if (!startForegroundCompat(notification)) {
             container.recordingSession.fail("Microphone foreground service could not start.")
             stopSelf()
             return
@@ -100,35 +86,38 @@ class RecorderService : Service() {
         paused = false
         stopRequested = false
         activeTitle = title
-        activeIsBench = isBench
         currentElapsedMs = 0L
         val loop =
             CaptureLoopCoordinator(
-                service = this,
+                context = this,
                 container = container,
+                acquireWakeLock = true,
                 isPaused = { paused },
                 isStopRequested = { stopRequested },
                 onTick = { elapsed, notifyNow, titleNow ->
                     currentElapsedMs = elapsed
                     if (notifyNow) {
                         activeTitle = titleNow
-                        updateNotification(titleNow, elapsed, paused = false, isBench = isBench)
+                        updateNotification(titleNow, elapsed, paused = false)
                     }
                 },
             )
         captureJob =
             serviceScope.launch {
-                loop.run(kind, title, isBench, benchKey) { id -> activeTapeId = id }
-                ServiceCompat.stopForeground(this@RecorderService, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                try {
+                    loop.run(kind, title, isBench = false, benchKey = "") { id -> activeTapeId = id }
+                } finally {
+                    ServiceCompat.stopForeground(this@RecorderService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
             }
     }
 
-    private fun resolveTitle(rawTitle: String?, kind: TapeKind, isBench: Boolean): String {
+    private fun resolveTitle(rawTitle: String?, kind: TapeKind): String {
         val custom = rawTitle?.trim().orEmpty()
         if (custom.isNotBlank()) return custom
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US))
-        return if (isBench) "Bench · ${kind.label} ($stamp)" else "${kind.label} · $stamp"
+        return "${kind.label} · $stamp"
     }
 
     private fun handlePauseResume() {
@@ -136,7 +125,7 @@ class RecorderService : Service() {
         if (!session.state.value.active) return
         paused = !paused
         session.setPaused(paused)
-        updateNotification(activeTitle, currentElapsedMs, paused = paused, isBench = activeIsBench)
+        updateNotification(activeTitle, currentElapsedMs, paused = paused)
     }
 
     private fun handleBookmark(customLabel: String?) {
@@ -146,27 +135,29 @@ class RecorderService : Service() {
         val index = container.recordingSession.state.value.bookmarks.size + 1
         val label = customLabel?.trim()?.takeIf { it.isNotEmpty() } ?: "Bookmark $index"
         serviceScope.launch(Dispatchers.IO) {
-            val id = container.recordingStore.addBookmark(tapeId, pos, label)
-            container.recordingSession.addBookmark(Bookmark(id = id, tapeId = tapeId, positionMs = pos, label = label))
+            runCatching {
+                val id = container.recordingStore.addBookmark(tapeId, pos, label)
+                container.recordingSession.addBookmark(
+                    Bookmark(id = id, tapeId = tapeId, positionMs = pos, label = label),
+                )
+            }
         }
     }
 
-    private fun updateNotification(title: String, elapsedMs: Long, paused: Boolean, isBench: Boolean) {
+    private fun updateNotification(title: String, elapsedMs: Long, paused: Boolean) {
         val manager = getSystemService(NotificationManager::class.java) ?: return
         manager.notify(
             RecorderNotifications.NOTIFICATION_ID_RECORDER,
-            RecorderNotifications.buildRecorderNotification(this, title, elapsedMs, paused, isBench),
+            RecorderNotifications.buildRecorderNotification(this, title, elapsedMs, paused, isBench = false),
         )
     }
 
-    private fun startForegroundCompat(isBench: Boolean, notification: Notification): Boolean {
+    private fun startForegroundCompat(notification: Notification): Boolean {
         val fgType =
-            when {
-                isBench && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                !isBench && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                else -> 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            } else {
+                0
             }
         return runCatching {
             ServiceCompat.startForeground(this, RecorderNotifications.NOTIFICATION_ID_RECORDER, notification, fgType)
@@ -187,171 +178,16 @@ class RecorderService : Service() {
 
         const val EXTRA_KIND = "extra_kind"
         const val EXTRA_TITLE = "extra_title"
-        const val EXTRA_BENCH = "extra_bench"
-        const val EXTRA_BENCH_KEY = "extra_bench_key"
         const val EXTRA_BOOKMARK_LABEL = "extra_bookmark_label"
 
-        fun startIntent(
-            context: Context,
-            kind: TapeKind,
-            title: String = "",
-            isBench: Boolean = false,
-            benchKey: String = DemoScripts.lecture.key,
-        ): Intent = Intent(context, RecorderService::class.java).apply {
-            action = ACTION_START
-            putExtra(EXTRA_KIND, kind.name)
-            putExtra(EXTRA_TITLE, title)
-            putExtra(EXTRA_BENCH, isBench)
-            putExtra(EXTRA_BENCH_KEY, benchKey)
-        }
+        fun startIntent(context: Context, kind: TapeKind, title: String = ""): Intent =
+            Intent(context, RecorderService::class.java).apply {
+                action = ACTION_START
+                putExtra(EXTRA_KIND, kind.name)
+                putExtra(EXTRA_TITLE, title)
+            }
 
         fun commandIntent(context: Context, action: String): Intent =
             Intent(context, RecorderService::class.java).apply { this.action = action }
-    }
-}
-
-private class ActiveCapture(
-    val tapeId: Long,
-    val initialTitle: String,
-    val levelsFile: File,
-    val writer: ChunkedPcmWriter,
-    val pendingLevels: MutableList<Float> = mutableListOf(),
-)
-
-private class CaptureLoopCoordinator(
-    private val service: Service,
-    private val container: AppContainer,
-    private val isPaused: () -> Boolean,
-    private val isStopRequested: () -> Boolean,
-    private val onTick: (elapsedMs: Long, notifyNow: Boolean, titleNow: String) -> Unit,
-) {
-    suspend fun run(
-        kind: TapeKind,
-        initialTitle: String,
-        isBench: Boolean,
-        benchKey: String,
-        onTapeAssigned: (Long?) -> Unit,
-    ) {
-        val demoKey = if (isBench) "${DemoBenchEngine.BENCH_PREFIX}$benchKey" else null
-        val (tapeId, tapeDir) = container.recordingStore.createRecording(kind, initialTitle, demoKey)
-        onTapeAssigned(tapeId)
-        container.recordingSession.begin(tapeId, initialTitle, kind, isBench)
-
-        val capture =
-            ActiveCapture(
-                tapeId = tapeId,
-                initialTitle = initialTitle,
-                levelsFile = container.tapeFiles.levelsFile(tapeDir),
-                writer = ChunkedPcmWriter(container.tapeFiles.chunkDir(tapeDir)),
-            )
-        val source: PcmSource =
-            if (isBench) SyntheticPcmSource(DemoScripts.byKey(benchKey) ?: DemoScripts.lecture) else MicPcmSource()
-        val wakeLock = acquireWakeLock()
-
-        try {
-            captureFrames(capture, source)
-        } catch (err: IOException) {
-            container.recordingSession.fail(err.message ?: "Audio disk flush failed")
-        } catch (err: IllegalStateException) {
-            container.recordingSession.fail(err.message ?: "Recorder hardware error")
-        } catch (err: SecurityException) {
-            container.recordingSession.fail(err.message ?: "Microphone permission denied")
-        } finally {
-            finalizeCapture(capture, source, wakeLock)
-            onTapeAssigned(null)
-        }
-    }
-
-    private suspend fun captureFrames(capture: ActiveCapture, source: PcmSource) = withContext(Dispatchers.IO) {
-        source.start()
-        val buffer = ShortArray((WaveformMath.SAMPLE_RATE * WaveformMath.LEVEL_FRAME_MS / 1_000L).toInt())
-        var framesSinceFlush = 0
-        var framesSinceNotify = 0
-
-        while (isActive && !isStopRequested()) {
-            if (isPaused()) {
-                source.stop()
-                delay(PAUSE_POLL_MS)
-            } else {
-                source.start()
-                val count = source.read(buffer)
-                if (count > 0) {
-                    capture.writer.write(buffer, count)
-                    val level = WaveformMath.level(buffer, count)
-                    val elapsed = capture.writer.elapsedMs
-                    capture.pendingLevels += level
-                    container.recordingSession.appendLevel(level, elapsed)
-                    framesSinceFlush++
-                    framesSinceNotify++
-                    if (framesSinceFlush >= FLUSH_INTERVAL_FRAMES) {
-                        flushProgress(capture)
-                        framesSinceFlush = 0
-                    }
-                    val notify = framesSinceNotify >= NOTIFY_INTERVAL_FRAMES
-                    if (notify) framesSinceNotify = 0
-                    val titleNow = container.recordingSession.state.value.title.ifBlank { capture.initialTitle }
-                    onTick(elapsed, notify, titleNow)
-                } else {
-                    delay(PAUSE_POLL_MS)
-                }
-            }
-        }
-    }
-
-    private suspend fun finalizeCapture(capture: ActiveCapture, source: PcmSource, wakeLock: PowerManager.WakeLock?) =
-        withContext(NonCancellable + Dispatchers.IO) {
-            runCatching { source.close() }
-            if (capture.pendingLevels.isNotEmpty()) {
-                runCatching { LevelTrack.append(capture.levelsFile, capture.pendingLevels) }
-                capture.pendingLevels.clear()
-            }
-            runCatching { capture.writer.close() }
-            val latestTitle = container.recordingSession.state.value.title.trim()
-            if (latestTitle.isNotEmpty() && latestTitle != capture.initialTitle) {
-                runCatching { container.tapeRepository.rename(capture.tapeId, latestTitle) }
-            }
-            val finalized =
-                runCatching {
-                    container.recordingStore.finalizeRecording(capture.tapeId, recovered = false)
-                }.getOrNull()
-            container.recordingSession.finish()
-            if (finalized != null && finalized.durationMs > 0L) {
-                runCatching {
-                    container.workScheduler.enqueueTranscription(
-                        tapeId = capture.tapeId,
-                        recordingStore = container.recordingStore,
-                        prefsRepo = container.preferencesRepository,
-                        entitlementRepo = container.entitlementRepository,
-                    )
-                }
-            }
-            runCatching { BriefBoardWidgetUpdater.refreshAll(service.applicationContext) }
-            runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
-        }
-
-    private suspend fun flushProgress(capture: ActiveCapture) {
-        capture.writer.flush()
-        if (capture.pendingLevels.isNotEmpty()) {
-            LevelTrack.append(capture.levelsFile, capture.pendingLevels)
-            capture.pendingLevels.clear()
-        }
-        container.recordingStore.updateProgress(
-            id = capture.tapeId,
-            durationMs = capture.writer.elapsedMs,
-            preview = container.recordingSession.state.value.recentLevels,
-        )
-    }
-
-    private fun acquireWakeLock(): PowerManager.WakeLock? = runCatching {
-        service.getSystemService(PowerManager::class.java)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tapebrief:recorder")
-            ?.apply { acquire(MAX_WAKELOCK_MS) }
-    }.getOrNull()
-
-    private companion object {
-        const val FLUSH_INTERVAL_FRAMES = 50
-        const val NOTIFY_INTERVAL_FRAMES = 10
-        const val PAUSE_POLL_MS = 100L
-        const val MAX_WAKELOCK_MS = 6L * 60L * 60L * 1_000L
     }
 }

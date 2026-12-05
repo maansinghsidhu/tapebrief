@@ -155,25 +155,38 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
         isBench: Boolean = false,
         benchKey: String = DemoScripts.lecture.key,
     ) {
-        val intent =
-            RecorderService.startIntent(
-                context = container.appContext,
-                kind = kind,
-                title = title,
-                isBench = isBench,
-                benchKey = benchKey,
-            )
-        ContextCompat.startForegroundService(container.appContext, intent)
+        if (isBench) {
+            container.benchCaptureRunner.start(kind = kind, rawTitle = title, benchKey = benchKey)
+            return
+        }
+        val intent = RecorderService.startIntent(context = container.appContext, kind = kind, title = title)
+        runCatching {
+            ContextCompat.startForegroundService(container.appContext, intent)
+        }.onFailure { err ->
+            message.value = err.message ?: "Unable to start recorder service."
+        }
     }
 
     fun sendRecorderCommand(action: String, bookmarkLabel: String? = null) {
+        if (container.recordingSession.state.value.isBench) {
+            when (action) {
+                RecorderService.ACTION_PAUSE_RESUME -> container.benchCaptureRunner.togglePauseResume()
+                RecorderService.ACTION_BOOKMARK -> container.benchCaptureRunner.addBookmark(bookmarkLabel)
+                RecorderService.ACTION_STOP -> container.benchCaptureRunner.stop()
+            }
+            return
+        }
         val intent =
             RecorderService.commandIntent(container.appContext, action).apply {
                 if (!bookmarkLabel.isNullOrBlank()) {
                     putExtra(RecorderService.EXTRA_BOOKMARK_LABEL, bookmarkLabel)
                 }
             }
-        container.appContext.startService(intent)
+        runCatching {
+            container.appContext.startService(intent)
+        }.onFailure { err ->
+            message.value = err.message ?: "Unable to send recorder command."
+        }
     }
 
     fun updateLiveMetadata(title: String, kind: TapeKind) {

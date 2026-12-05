@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -356,16 +357,20 @@ private fun rememberStudioLaunchers(
     onDeniedShowSheet: () -> Unit,
     onStartedRecording: () -> Unit,
 ): StudioActivityLaunchers {
-    var pendingMicStart by remember { mutableStateOf<Pair<TapeKind, String>?>(null) }
+    var pendingMicKindName by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingMicTitle by rememberSaveable { mutableStateOf<String?>(null) }
     val notificationLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
     val audioPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            val pending = pendingMicStart
-            pendingMicStart = null
-            if (granted && pending != null) {
+            val kindName = pendingMicKindName
+            val title = pendingMicTitle.orEmpty()
+            pendingMicKindName = null
+            pendingMicTitle = null
+            val kind = kindName?.let { runCatching { TapeKind.valueOf(it) }.getOrNull() }
+            if (granted && kind != null) {
                 requestNotificationsIfNeeded(context, notificationLauncher::launch)
-                deckVm.startRecording(pending.first, pending.second, isBench = false)
+                deckVm.startRecording(kind, title, isBench = false)
                 onStartedRecording()
             } else if (!granted) {
                 onDeniedShowSheet()
@@ -389,7 +394,8 @@ private fun rememberStudioLaunchers(
                     onStartedRecording()
                     deckVm.startRecording(kind, title, isBench = false)
                 } else {
-                    pendingMicStart = kind to title
+                    pendingMicKindName = kind.name
+                    pendingMicTitle = title
                     audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             },
@@ -450,7 +456,7 @@ private fun StudioShellScaffold(
                 }
             },
         ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Row(modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
                 if (isExpanded) {
                     StudioNavRail(destination = destination, onSelect = onSelectDestination)
                 }
@@ -796,7 +802,10 @@ private fun StudioBottomBar(destination: StudioDestination, onSelect: (StudioDes
 
 @Composable
 private fun StudioNavRail(destination: StudioDestination, onSelect: (StudioDestination) -> Unit) {
-    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surface,
+        windowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
         StudioDestination.entries.forEach { dest ->
             val label = stringResource(dest.labelRes)
             NavigationRailItem(

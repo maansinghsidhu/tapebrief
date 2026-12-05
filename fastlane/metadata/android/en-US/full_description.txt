@@ -23,7 +23,7 @@ PRO STUDIO FEATURES
 • On-Device AI Briefs: Distill transcripts into structured executive summaries, lecture chapters, key-definition flashcards, and action items with due dates and 1-tap .ics calendar export.
 • Local Semantic Voice Vault Q&A: Ask questions across all your past recordings and get answers grounded in clickable [MM:SS] audio timestamp citations.
 • Overnight Batch Transcription: Queue long recordings for charging-only overnight transcription.
-• Optional Encrypted Cloud Backup: Securely sync and backup transcripts on Google Play.
+• Optional Cloud Backup: Securely sync and backup transcripts (protected in transit via TLS & at rest by Google Cloud Firestore) on Google Play.
 
 PRIVACY & OPEN SOURCE PROMISE
 • No ads, no trackers, no analytics, and no account or sign-up wall.

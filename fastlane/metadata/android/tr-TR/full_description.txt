@@ -23,7 +23,7 @@ PRO STÜDYO ÖZELLİKLERİ
 • Cihaz İçi Yapay Zeka Özetleri: Dökümleri tek dokunuşla yapılandırılmış yönetici özetlerine, ders bölümlerine, anahtar tanım bilgi kartlarına ve .ics takvim dışa aktarımlı son tarihli yapılacak işlere dönüştürün.
 • Yerel Anlamsal Ses Kasası Soru-Cevap: Tüm geçmiş kayıtlarınız hakkında sorular sorun ve tıklanabilir [MM:SS] ses zaman damgası alıntılarına dayalı yanıtlar alın.
 • Gece Toplu Döküm: Uzun kayıtları yalnızca şarjdayken gece döküm sırasına ekleyin.
-• İsteğe Bağlı Şifreli Bulut Yedeği: Google Play üzerinde dökümleri güvenle eşitleyin ve yedekleyin.
+• İsteğe Bağlı Bulut Yedeği (TLS ve Firestore korumalı): Google Play üzerinde dökümleri güvenle eşitleyin ve yedekleyin.
 
 GİZLİLİK VE AÇIK KAYNAK SÖZÜ
 • Reklam yok, izleyici yok, analiz yok ve hesap ya da kayıt duvarı yok.

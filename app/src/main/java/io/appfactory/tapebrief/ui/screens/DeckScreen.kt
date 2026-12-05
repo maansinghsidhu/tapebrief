@@ -498,10 +498,12 @@ private fun TapeCardRow(tape: Tape, selected: Boolean, onClick: () -> Unit) {
         }
     val dateLabel =
         remember(tape.createdAtMillis) {
-            Instant
-                .ofEpochMilli(tape.createdAtMillis)
-                .atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("MMM d · HH:mm"))
+            runCatching {
+                Instant
+                    .ofEpochMilli(tape.createdAtMillis)
+                    .atZone(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("MMM d · HH:mm"))
+            }.getOrDefault("")
         }
 
     Surface(
@@ -623,7 +625,11 @@ fun StartRecordingSheet(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.sheet_record_title), style = MaterialTheme.typography.headlineMedium)

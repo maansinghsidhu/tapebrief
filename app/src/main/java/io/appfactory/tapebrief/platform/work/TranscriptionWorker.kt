@@ -88,6 +88,10 @@ class TranscriptionWorker(appContext: Context, params: WorkerParameters) : Corou
             failTape(container, tape.id, err.message)
         } catch (err: IllegalStateException) {
             failTape(container, tape.id, err.message)
+        } catch (err: LinkageError) {
+            failTape(container, tape.id, err.message ?: "Native speech engine unavailable")
+        } catch (err: Exception) {
+            failTape(container, tape.id, err.message)
         }
     }
 

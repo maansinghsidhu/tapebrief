@@ -28,9 +28,9 @@ import java.nio.ByteOrder
  */
 class AudioImporter(private val context: Context, private val dao: TapeDao, private val files: TapeFiles) {
     suspend fun importUri(uri: Uri, kind: TapeKind = TapeKind.LECTURE): Result<Long> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val dir = files.newTapeDir(now)
         runCatching {
-            val now = System.currentTimeMillis()
-            val dir = files.newTapeDir(now)
             val outWav = files.audioFile(dir)
             val title = resolveDisplayName(uri)
             val pcmSamples = decodeToMono16k(uri)
@@ -59,6 +59,8 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
                     note = "Imported audio · ready for local transcription",
                 ),
             )
+        }.onFailure {
+            files.deleteTapeDir(dir)
         }
     }
 
@@ -76,11 +78,23 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
         val temp = File.createTempFile("import_", ".audio", context.cacheDir)
         return try {
             context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(temp).use { out -> input.copyTo(out) }
+                FileOutputStream(temp).use { out -> copyBounded(input, out, MAX_IMPORT_BYTES) }
             } ?: error("Cannot open audio URI.")
             decodeFileWithExtractor(temp)
         } finally {
             temp.delete()
+        }
+    }
+
+    private fun copyBounded(input: java.io.InputStream, out: FileOutputStream, maxBytes: Long) {
+        val buffer = ByteArray(COPY_BUFFER_BYTES)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            require(total <= maxBytes) { "Audio file exceeds the 96 MB import limit." }
+            out.write(buffer, 0, read)
         }
     }
 
@@ -117,15 +131,24 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
     ): Pair<ShortArray, Int> {
         var srcRate = initialRate
         var srcChannels = initialChannels
-        val monoSamples = ShortSampleBuffer(srcRate * 10)
+        val monoSamples = ShortSampleBuffer(srcRate.coerceAtMost(48_000) * 10)
         val info = MediaCodec.BufferInfo()
         var inputDone = false
         var outputDone = false
+        var idleIterations = 0
 
         while (!outputDone) {
-            if (!inputDone) inputDone = feedInput(codec, extractor)
+            var progressed = false
+            if (!inputDone) {
+                val fed = feedInput(codec, extractor)
+                if (fed) {
+                    inputDone = true
+                    progressed = true
+                }
+            }
             val outIndex = codec.dequeueOutputBuffer(info, TIMEOUT_US)
             if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                progressed = true
                 val outFmt = codec.outputFormat
                 if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                     srcRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
@@ -134,7 +157,14 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
                     srcChannels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
                 }
             } else if (outIndex >= 0) {
+                progressed = true
                 outputDone = drainOutputBuffer(codec, outIndex, info, srcChannels, monoSamples)
+            }
+            if (progressed) {
+                idleIterations = 0
+            } else {
+                idleIterations++
+                require(idleIterations < MAX_IDLE_ITERATIONS) { "Audio decoder timed out on malformed stream." }
             }
         }
         return monoSamples.toShortArray() to srcRate
@@ -229,9 +259,12 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
         fun toShortArray(): ShortArray = data.copyOf(size)
 
         private fun ensureCapacity(required: Int) {
+            require(required <= MAX_MONO_SAMPLES) { "Decoded audio exceeds maximum supported length." }
             if (required <= data.size) return
             var next = data.size * 2
-            while (next < required) next *= 2
+            while (next < required) {
+                next = if (next >= MAX_MONO_SAMPLES / 2) MAX_MONO_SAMPLES else next * 2
+            }
             data = data.copyOf(next)
         }
     }
@@ -239,5 +272,9 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
     private companion object {
         const val TIMEOUT_US = 10_000L
         const val MIN_BUFFER_CAPACITY = 1024
+        const val COPY_BUFFER_BYTES = 16 * 1024
+        const val MAX_IMPORT_BYTES = 96L * 1024L * 1024L
+        const val MAX_MONO_SAMPLES = 48_000_000
+        const val MAX_IDLE_ITERATIONS = 5_000
     }
 }

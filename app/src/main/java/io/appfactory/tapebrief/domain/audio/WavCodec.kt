@@ -82,13 +82,21 @@ object WavCodec {
         }
     }
 
+    private const val MAX_WINDOW_BYTES = 16 * 1024 * 1024L
+
     /** Reads PCM16 samples from a WAV between [fromMs] and [toMs]. */
     fun readWindow(wav: File, fromMs: Long, toMs: Long): ShortArray {
+        if (!wav.isFile || wav.length() < HEADER_BYTES) return ShortArray(0)
         RandomAccessFile(wav, "r").use { raf ->
-            val dataLen = (raf.length() - HEADER_BYTES).coerceAtLeast(0)
+            val fileLen = raf.length()
+            if (fileLen < HEADER_BYTES) return ShortArray(0)
+            val dataLen = (fileLen - HEADER_BYTES).coerceAtLeast(0)
             val start = WaveformMath.msToByteOffset(fromMs).coerceIn(0, dataLen)
-            val end = WaveformMath.msToByteOffset(toMs).coerceIn(start, dataLen)
-            val bytes = ByteArray((end - start).toInt())
+            val rawEnd = WaveformMath.msToByteOffset(toMs).coerceIn(start, dataLen)
+            val end = minOf(rawEnd, start + MAX_WINDOW_BYTES)
+            val byteCount = (end - start).toInt()
+            if (byteCount <= 0) return ShortArray(0)
+            val bytes = ByteArray(byteCount)
             raf.seek(HEADER_BYTES + start)
             raf.readFully(bytes)
             val shorts = ShortArray(bytes.size / 2)

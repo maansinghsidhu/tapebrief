@@ -25,14 +25,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        launchCommand = parseLaunchCommand(intent)
+        if (savedInstanceState == null) {
+            launchCommand = parseLaunchCommand(intent)
+        }
         val container = (application as? TapeBriefApplication)?.appContainer
 
         setContent {
             AppRoot(
                 container = container,
                 launchCommand = launchCommand,
-                onConsumeLaunchCommand = { launchCommand = null },
+                onConsumeLaunchCommand = {
+                    launchCommand = null
+                    intent?.action = null
+                    intent?.data = null
+                    intent?.removeExtra(Intent.EXTRA_STREAM)
+                    intent?.removeExtra(EXTRA_TAPE_ID)
+                },
             )
         }
     }

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -200,6 +202,7 @@ private fun ExecutiveSummarySection(brief: LectureBrief, onSeekTo: (Long) -> Uni
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionItemsSection(
     brief: LectureBrief,
@@ -207,13 +210,13 @@ private fun ActionItemsSection(
     onToggleActionItem: (Int) -> Unit,
     onSeekTo: (Long) -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.Center,
     ) {
         BriefSectionHeading(stringResource(R.string.brief_section_actions))
-        OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) {
+        OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text(stringResource(R.string.brief_btn_export_ics))
@@ -262,13 +265,14 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
     val clipboard = LocalClipboardManager.current
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.Center,
     ) {
         BriefSectionHeading(stringResource(R.string.brief_section_flashcards))
         TextButton(
@@ -276,6 +280,7 @@ private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
                 val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
                 clipboard.setText(AnnotatedString(tsv))
             },
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
         ) {
             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
@@ -306,8 +311,10 @@ private fun BriefSectionHeading(text: String) {
 @Composable
 private fun ActionItemRow(item: ActionItem, onToggle: () -> Unit, onSeek: () -> Unit) {
     val dueLabel =
-        item.dueEpochDay?.let {
-            LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+        item.dueEpochDay?.let { epoch ->
+            runCatching {
+                LocalDate.ofEpochDay(epoch).format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+            }.getOrNull()
         }
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
         Checkbox(checked = item.done, onCheckedChange = { onToggle() })

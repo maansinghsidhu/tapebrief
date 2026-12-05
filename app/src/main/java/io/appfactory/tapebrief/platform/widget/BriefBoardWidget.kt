@@ -28,6 +28,8 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -133,7 +135,7 @@ private fun BriefBoardHeader(
 ) {
     val vermilion = ColorProvider(day = Color(0xFFC23A1A), night = Color(0xFFE84A27))
     val brass = ColorProvider(day = Color(0xFF8A6A2E), night = Color(0xFFD9B26F))
-    val white = ColorProvider(Color.White, Color.White)
+    val recInk = ColorProvider(day = Color.White, night = Color(0xFF0B0C0F))
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
@@ -155,15 +157,17 @@ private fun BriefBoardHeader(
         Box(
             modifier =
             GlanceModifier
+                .height(48.dp)
                 .background(vermilion)
                 .cornerRadius(8.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .semantics { contentDescription = context.getString(R.string.cd_start_new_tape) }
                 .clickable(actionStartActivity(recordIntent)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = context.getString(R.string.widget_rec_pill),
-                style = TextStyle(color = white, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = recInk, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
         }
@@ -199,9 +203,10 @@ private fun BriefBoardTapeRows(
             modifier =
             GlanceModifier
                 .fillMaxWidth()
+                .height(48.dp)
                 .background(panel)
                 .cornerRadius(8.dp)
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
                 .clickable(actionStartActivity(openTapeIntent)),
             verticalAlignment = Alignment.CenterVertically,
         ) {

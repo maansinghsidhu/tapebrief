@@ -23,7 +23,7 @@ PRO-STUDIO-FUNKTIONEN
 • Lokale KI-Briefs: Verdichte Transkripte zu strukturierten Kurzzusammenfassungen, Vorlesungskapiteln, Lernkarten für Schlüsselbegriffe sowie Aufgaben mit Fälligkeitsdaten und 1-Tap-.ics-Kalenderexport.
 • Lokales semantisches Sprachtresor-Q&A: Stelle Fragen über all deine bisherigen Aufnahmen und erhalte Antworten mit klickbaren [MM:SS]-Audio-Zeitstempeln.
 • Nächtliche Stapeltranskription: Reihe lange Aufnahmen für die Verarbeitung beim nächtlichen Laden ein.
-• Optionale verschlüsselte Cloud-Sicherung: Sichere und synchronisiere Transkripte optional auf Google Play.
+• Optionale Cloud-Sicherung (TLS- & Firestore-geschützt): Sichere und synchronisiere Transkripte optional auf Google Play.
 
 DATENSCHUTZ & OPEN-SOURCE-VERSPRECHEN
 • Keine Werbung, keine Tracker, keine Analysen und kein Kontozwang.

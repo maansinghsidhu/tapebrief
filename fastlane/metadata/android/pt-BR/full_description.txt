@@ -23,7 +23,7 @@ RECURSOS DO PRO STUDIO
 • Resumos com IA no dispositivo: transforme transcrições em resumos executivos estruturados, capítulos de aula, flashcards de definições-chave e itens de ação com prazos e exportação .ics para a agenda em 1 toque.
 • Perguntas no Cofre de Voz semântico local: faça perguntas sobre todas as suas gravações passadas e receba respostas baseadas em citações de áudio clicáveis [MM:SS].
 • Transcrição noturna em lote: enfileire gravações longas para transcrição noturna somente enquanto o aparelho carrega.
-• Backup criptografado opcional na nuvem: sincronize e faça backup das transcrições com segurança no Google Play.
+• Backup opcional na nuvem (protegido por TLS e Firestore): sincronize e faça backup das transcrições com segurança no Google Play.
 
 COMPROMISSO COM PRIVACIDADE E CÓDIGO ABERTO
 • Sem anúncios, sem rastreadores, sem analíticas e sem muro de conta ou login.

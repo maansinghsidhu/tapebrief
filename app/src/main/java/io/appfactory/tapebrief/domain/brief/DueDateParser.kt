@@ -52,9 +52,10 @@ object DueDateParser {
 
     private fun parseRelative(s: String, recorded: LocalDate): LocalDate? {
         inN.find(s)?.let { m ->
-            val n = m.groupValues[1].toIntOrNull() ?: numberWords[m.groupValues[1]] ?: 1
+            val rawNum = m.groupValues[1].toIntOrNull() ?: numberWords[m.groupValues[1]] ?: 1
+            val n = rawNum.coerceIn(1, MAX_RELATIVE_OFFSET)
             return if (m.groupValues[2].startsWith("week")) {
-                recorded.plusWeeks(n.toLong())
+                recorded.plusWeeks(n.coerceAtMost(MAX_RELATIVE_WEEKS).toLong())
             } else {
                 recorded.plusDays(n.toLong())
             }
@@ -84,4 +85,7 @@ object DueDateParser {
     }
 
     private fun nextOrSame(from: LocalDate, day: DayOfWeek): LocalDate = from.with(TemporalAdjusters.nextOrSame(day))
+
+    private const val MAX_RELATIVE_OFFSET = 3_650
+    private const val MAX_RELATIVE_WEEKS = 520
 }

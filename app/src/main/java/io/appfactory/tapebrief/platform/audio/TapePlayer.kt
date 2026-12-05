@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 data class PlaybackState(
@@ -46,7 +47,7 @@ class TapePlayer(
     private var player: MediaPlayer? = null
     private var pollJob: Job? = null
 
-    fun load(tape: Tape, levels: List<Float>, skipSilence: Boolean) {
+    suspend fun load(tape: Tape, levels: List<Float>, skipSilence: Boolean) {
         val current = _state.value
         if (current.tapeId == tape.id && player != null && current.isAudioReady) {
             _state.update {
@@ -60,40 +61,37 @@ class TapePlayer(
         }
         releasePlayerOnly()
         val silences = WaveformMath.detectSilence(levels)
-        val audioFile = tape.audioPath?.let(::File)
-        if (audioFile == null || !audioFile.exists()) {
-            _state.value =
-                PlaybackState(
-                    tapeId = tape.id,
-                    durationMs = tape.durationMs,
-                    skipSilence = skipSilence,
-                    silences = silences,
-                    isAudioReady = false,
-                    errorMessage = null,
-                )
-            return
-        }
-
-        var ready = false
-        var errorMsg: String? = null
-        val created = MediaPlayer()
-        runCatching {
-            created.setDataSource(context, android.net.Uri.fromFile(audioFile))
-            created.prepare()
-            created.setOnCompletionListener {
-                pollJob?.cancel()
-                _state.update { it.copy(isPlaying = false, positionMs = it.durationMs) }
+        val prepResult =
+            withContext(Dispatchers.IO) {
+                val audioFile = tape.audioPath?.let(::File)
+                if (audioFile == null || !audioFile.exists()) {
+                    return@withContext Triple<MediaPlayer?, Boolean, String?>(null, false, null)
+                }
+                var errorMsg: String? = null
+                val created = MediaPlayer()
+                val ready =
+                    runCatching {
+                        created.setDataSource(context, android.net.Uri.fromFile(audioFile))
+                        created.prepare()
+                        created.setOnCompletionListener {
+                            pollJob?.cancel()
+                            _state.update { it.copy(isPlaying = false, positionMs = it.durationMs) }
+                        }
+                        true
+                    }.onFailure { err ->
+                        runCatching { created.release() }
+                        errorMsg = err.message
+                    }.getOrDefault(false)
+                Triple(if (ready) created else null, ready, errorMsg)
             }
-            ready = true
-        }.onFailure { err ->
-            runCatching { created.release() }
-            errorMsg = err.message
-        }
 
-        player = if (ready) created else null
+        val (createdPlayer, ready, errorMsg) = prepResult
+        player = createdPlayer
         val resolvedDuration =
-            if (ready) {
-                runCatching { created.duration.toLong() }.getOrDefault(tape.durationMs).coerceAtLeast(tape.durationMs)
+            if (ready && createdPlayer != null) {
+                runCatching { createdPlayer.duration.toLong() }
+                    .getOrDefault(tape.durationMs)
+                    .coerceAtLeast(tape.durationMs)
             } else {
                 tape.durationMs
             }

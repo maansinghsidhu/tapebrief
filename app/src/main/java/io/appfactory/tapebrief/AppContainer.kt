@@ -21,6 +21,7 @@ import io.appfactory.tapebrief.platform.LocalPreviewEntitlementRepository
 import io.appfactory.tapebrief.platform.PlatformProviders
 import io.appfactory.tapebrief.platform.audio.AudioImporter
 import io.appfactory.tapebrief.platform.audio.TapePlayer
+import io.appfactory.tapebrief.platform.recorder.BenchCaptureRunner
 import io.appfactory.tapebrief.platform.recorder.RecordingSession
 import io.appfactory.tapebrief.platform.stt.ModelStore
 import io.appfactory.tapebrief.platform.widget.BriefBoardWidgetUpdater
@@ -87,6 +88,9 @@ class AppContainer(
     }
     val modelStore: ModelStore by lazy { ModelStore(appContext) }
     val recordingSession: RecordingSession by lazy { RecordingSession() }
+    val benchCaptureRunner: BenchCaptureRunner by lazy {
+        BenchCaptureRunner(context = appContext, container = this, scope = appScope)
+    }
     val tapePlayer: TapePlayer by lazy { TapePlayer(appContext) }
     val semanticVault: SemanticVault by lazy { SemanticVault() }
     val workScheduler: TapeWorkScheduler by lazy { TapeWorkScheduler(appContext) }
@@ -100,7 +104,9 @@ class AppContainer(
 
     fun recoverInterruptedOnStart() {
         appScope.launch(Dispatchers.IO) {
-            val recoveredIds = runCatching { recordingStore.recoverInterrupted() }.getOrDefault(emptyList())
+            val activeIds = setOfNotNull(recordingSession.state.value.tapeId)
+            val recoveredIds =
+                runCatching { recordingStore.recoverInterrupted(excludeTapeIds = activeIds) }.getOrDefault(emptyList())
             if (recoveredIds.isNotEmpty()) {
                 _recoveredTapeIds.value = recoveredIds
                 recoveredIds.forEach { tapeId ->

@@ -24,6 +24,7 @@ import io.appfactory.tapebrief.domain.stt.RamTier
 import io.appfactory.tapebrief.domain.stt.RamTierAdvisor
 import io.appfactory.tapebrief.domain.time.TimeCodes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -228,6 +229,25 @@ class DomainCoreTest {
         assertEquals("vosk-en-us-0.22-lgraph", RamTierAdvisor.recommend(4_096L)?.id)
         assertEquals("vosk-en-us-0.22-lgraph", RamTierAdvisor.recommend(8_192L)?.id)
         assertEquals("whisper-small-en", RamTierAdvisor.recommend(8_192L, family = EngineFamily.WHISPER)?.id)
+    }
+
+    @Test
+    fun dueDateParser_and_wavCodec_handleExtremeInputsWithoutCrash() {
+        val base = LocalDate.of(2026, 3, 1)
+        val clampedDays = DueDateParser.parse("due in 99999999 days", base)
+        val clampedWeeks = DueDateParser.parse("due in 99999999 weeks", base)
+        assertNotNull(clampedDays)
+        assertNotNull(clampedWeeks)
+        assertTrue(clampedDays!! <= base.plusDays(3_650))
+        assertTrue(clampedWeeks!! <= base.plusWeeks(520))
+
+        assertTrue(WaveformMath.msToByteOffset(Long.MAX_VALUE) >= 0L)
+        assertEquals(0L, WaveformMath.msToByteOffset(-500L))
+
+        val missing = File(tempFolder.root, "missing.wav")
+        assertEquals(0, WavCodec.readWindow(missing, 0L, 1_000L).size)
+        val truncated = tempFolder.newFile("short.wav").apply { writeBytes(ByteArray(12)) }
+        assertEquals(0, WavCodec.readWindow(truncated, 0L, 1_000L).size)
     }
 
     private fun scriptToTranscript(tapeId: Long, script: DemoScript, createdAtMillis: Long): TapeTranscript {

@@ -3,6 +3,7 @@ package io.appfactory.tapebrief.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,12 +11,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Pause
@@ -38,9 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.TapeKind
 import io.appfactory.tapebrief.domain.time.TimeCodes
@@ -76,7 +79,7 @@ fun LiveRecorderScreen(
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -118,12 +121,17 @@ fun LiveRecorderScreen(
 private fun LiveHeaderSection(state: RecordingState, onUpdateMetadata: (String, TapeKind) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LiveStatusBar(state)
-        Text(
-            text = TimeCodes.live(state.elapsedMs),
-            style = StudioMonoText.liveRecorderCounter,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val fontScale = LocalDensity.current.fontScale
+            val baseSp = if (maxWidth < 340.dp) 44f else 56f
+            val targetSp = (baseSp / fontScale.coerceAtLeast(1f) * fontScale.coerceAtMost(1.15f)).sp
+            Text(
+                text = TimeCodes.live(state.elapsedMs),
+                style = StudioMonoText.liveRecorderCounter.copy(fontSize = targetSp),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
         OutlinedTextField(
             value = state.title,
             onValueChange = { onUpdateMetadata(it, state.kind) },

@@ -88,16 +88,18 @@ class RecordingStore(
     }
 
     /** Finds tapes left in RECORDING state by a killed process and stitches what was flushed. */
-    suspend fun recoverInterrupted(): List<Long> = withContext(io) {
-        dao.tapesWithStatus(TapeStatus.RECORDING.name).mapNotNull { t ->
-            val hasAudio = t.chunkDir?.let { WavCodec.chunkFiles(File(it)).isNotEmpty() } == true
-            if (hasAudio) {
-                finalizeRecording(t.id, recovered = true)?.id
-            } else {
-                dao.deleteTape(t.id)
-                null
+    suspend fun recoverInterrupted(excludeTapeIds: Set<Long> = emptySet()): List<Long> = withContext(io) {
+        dao.tapesWithStatus(TapeStatus.RECORDING.name)
+            .filter { it.id !in excludeTapeIds }
+            .mapNotNull { t ->
+                val hasAudio = t.chunkDir?.let { WavCodec.chunkFiles(File(it)).isNotEmpty() } == true
+                if (hasAudio) {
+                    finalizeRecording(t.id, recovered = true)?.id
+                } else {
+                    dao.deleteTape(t.id)
+                    null
+                }
             }
-        }
     }
 
     suspend fun setStatus(id: Long, status: TapeStatus, note: String? = null) =

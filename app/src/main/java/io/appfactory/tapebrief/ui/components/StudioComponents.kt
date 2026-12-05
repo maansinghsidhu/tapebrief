@@ -3,8 +3,10 @@ package io.appfactory.tapebrief.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +32,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.time.TimeCodes
@@ -160,18 +164,25 @@ fun TimecodeChip(positionMs: Long, onClick: () -> Unit, modifier: Modifier = Mod
         }
     val borderColor = if (highlighted) extras.playheadNeedle else extras.brassBorder
 
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.extraSmall,
-        color = bg,
-        border = BorderStroke(1.dp, borderColor),
+    Box(
+        modifier =
+        modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Text(
-            text = TimeCodes.citation(positionMs),
-            style = StudioMonoText.timecode,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
+        Surface(
+            shape = MaterialTheme.shapes.extraSmall,
+            color = bg,
+            border = BorderStroke(1.dp, borderColor),
+        ) {
+            Text(
+                text = TimeCodes.citation(positionMs),
+                style = StudioMonoText.timecode,
+                color = fg,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
     }
 }
 

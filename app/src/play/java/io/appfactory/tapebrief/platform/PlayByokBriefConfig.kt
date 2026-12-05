@@ -127,11 +127,12 @@ class PlayBriefGenerator(
                 ).toString()
 
         val conn =
-            (URL("$ENDPOINT?key=$apiKey").openConnection() as HttpURLConnection).apply {
+            (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("x-goog-api-key", apiKey)
                 doOutput = true
             }
         try {

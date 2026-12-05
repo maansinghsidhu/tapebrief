@@ -294,7 +294,7 @@
     <string name="policy_privacy_b1">All microphone capture, 5-second crash-safe PCM chunks, waveform analysis, and Vosk/Whisper speech transcription run strictly locally on your device. TapeBrief never uploads raw audio.</string>
     <string name="policy_privacy_h2">Network Usage</string>
     <string name="policy_privacy_b2_foss">This FOSS build contains zero analytics, zero trackers, and zero Google Play Services. Network access is used only when you explicitly download an offline speech model.</string>
-    <string name="policy_privacy_b2_play">On Google Play, optional Google or Email Sign-In backs up transcript text, bookmarks, and AI briefs to an isolated TapeBrief cloud database when you tap Sync Now. If you enable BYOK Gemini synthesis with your own key, transcript excerpts are sent directly to the Gemini API.</string>
+    <string name="policy_privacy_b2_play">On Google Play, optional Google or Email Sign-In backs up transcript text, bookmarks, and AI briefs (protected in transit via TLS and encrypted at rest by Google Cloud Firestore) to TapeBrief\'s isolated cloud database when you tap Sync Now. Raw audio never leaves your device. Play builds contain zero ads, zero analytics, and strip AD_ID permissions. If you enable BYOK Gemini synthesis with your own key, transcript excerpts are sent directly to the Gemini API.</string>
     <string name="policy_privacy_h3">Account &amp; Data Deletion</string>
     <string name="policy_privacy_b3">You can export all data as JSON anytime or delete your cloud account and synced backups directly from Settings -&gt; Account -&gt; Delete Account.</string>
     <string name="policy_terms_h1">Local-First Ownership</string>
@@ -315,7 +315,7 @@
     <string name="auth_hero_title_foss">Private On-Device Studio</string>
     <string name="auth_hero_title_play">Back Up Your Studio</string>
     <string name="auth_hero_body_foss">This open-source build keeps every recording, transcript, and brief strictly on your device. Export a portable JSON backup anytime.</string>
-    <string name="auth_hero_body_play">Optional encrypted backup for transcripts, briefs &amp; bookmarks. Raw audio stays private on your device, and TapeBrief always works offline.</string>
+    <string name="auth_hero_body_play">Optional cloud backup (protected in transit via TLS &amp; at rest by Google Cloud Firestore) for transcripts, briefs &amp; bookmarks. Raw audio stays private on your device, and TapeBrief always works offline.</string>
     <string name="auth_foss_card_title">Zero Cloud Accounts (FOSS)</string>
     <string name="auth_foss_card_body">The FOSS flavor contains no Google Play Services and no telemetry. Use JSON backup export to move transcripts and briefs between devices.</string>
     <string name="auth_btn_export_backup">Export Studio Backup (.json)</string>

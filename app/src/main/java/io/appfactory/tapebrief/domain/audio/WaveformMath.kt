@@ -93,7 +93,12 @@ object WaveformMath {
         return out
     }
 
-    fun msToByteOffset(ms: Long): Long = ms * SAMPLE_RATE / 1_000L * BYTES_PER_SAMPLE
+    fun msToByteOffset(ms: Long): Long {
+        val clampedMs = ms.coerceIn(0L, MAX_SAFE_MS)
+        return clampedMs * SAMPLE_RATE / 1_000L * BYTES_PER_SAMPLE
+    }
+
+    private const val MAX_SAFE_MS = 86_400_000L * 365L // 1 year cap prevents Long overflow
 
     fun bytesToMs(bytes: Long): Long = bytes / BYTES_PER_SAMPLE * 1_000L / SAMPLE_RATE
 }
