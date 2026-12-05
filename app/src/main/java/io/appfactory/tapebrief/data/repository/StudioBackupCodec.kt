@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class StudioBackupPayload(
@@ -182,29 +183,42 @@ class StudioBackupRepository(
 
     private suspend fun restoreTapeBrief(tapeId: Long, brief: BriefBackupRecord?, jsonCodec: Json) {
         val br = brief ?: return
-        val parsedBrief = runCatching { jsonCodec.decodeFromString<LectureBrief>(br.json) }.getOrNull() ?: return
-        val sanitized =
-            parsedBrief.copy(
-                tapeId = tapeId,
-                actionItems =
-                parsedBrief.actionItems.map { item ->
-                    item.copy(dueEpochDay = item.dueEpochDay?.coerceIn(MIN_EPOCH_DAY, MAX_EPOCH_DAY))
-                },
+        val parsedBrief = runCatching { jsonCodec.decodeFromString<LectureBrief>(br.json) }.getOrNull()
+        val safeGenerated = br.generatedAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS)
+        if (parsedBrief != null) {
+            val sanitized =
+                parsedBrief.copy(
+                    tapeId = tapeId,
+                    actionItems =
+                    parsedBrief.actionItems.map { item ->
+                        item.copy(dueEpochDay = item.dueEpochDay?.coerceIn(MIN_EPOCH_DAY, MAX_EPOCH_DAY))
+                    },
+                )
+            dao.upsertBrief(
+                BriefEntity(
+                    tapeId = tapeId,
+                    json = jsonCodec.encodeToString(LectureBrief.serializer(), sanitized),
+                    generatedAtMillis = safeGenerated,
+                    pendingActions = sanitized.actionItems.count { !it.done },
+                ),
             )
-        dao.upsertBrief(
-            BriefEntity(
-                tapeId = tapeId,
-                json = jsonCodec.encodeToString(LectureBrief.serializer(), sanitized),
-                generatedAtMillis = br.generatedAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS),
-                pendingActions = sanitized.actionItems.count { !it.done },
-            ),
-        )
+        } else if (runCatching { jsonCodec.parseToJsonElement(br.json) }.getOrNull() is JsonObject) {
+            dao.upsertBrief(
+                BriefEntity(
+                    tapeId = tapeId,
+                    json = br.json,
+                    generatedAtMillis = safeGenerated,
+                    pendingActions = br.pendingActions.coerceIn(0, MAX_PENDING_ACTIONS),
+                ),
+            )
+        }
     }
 
     private companion object {
         const val MAX_SAFE_TIMESTAMP_MS = 4_102_444_800_000L // Year 2100
         const val MAX_SAFE_DURATION_MS = 86_400_000L // 24h
         const val MAX_TITLE_LEN = 200
+        const val MAX_PENDING_ACTIONS = 1_000
         const val MIN_EPOCH_DAY = -365_243L
         const val MAX_EPOCH_DAY = 365_243L
     }
