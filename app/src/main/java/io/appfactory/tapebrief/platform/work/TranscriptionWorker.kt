@@ -22,8 +22,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import java.io.File
 import java.io.IOException
+import java.time.DateTimeException
 
 /**
  * Offline transcription worker. Resolves the best local speech engine (Demo bench, optional Whisper,
@@ -90,7 +92,13 @@ class TranscriptionWorker(appContext: Context, params: WorkerParameters) : Corou
             failTape(container, tape.id, err.message)
         } catch (err: LinkageError) {
             failTape(container, tape.id, err.message ?: "Native speech engine unavailable")
-        } catch (err: Exception) {
+        } catch (err: IllegalArgumentException) {
+            failTape(container, tape.id, err.message)
+        } catch (err: SecurityException) {
+            failTape(container, tape.id, err.message)
+        } catch (err: DateTimeException) {
+            failTape(container, tape.id, err.message)
+        } catch (err: SerializationException) {
             failTape(container, tape.id, err.message)
         }
     }

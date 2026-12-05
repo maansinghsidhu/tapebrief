@@ -123,77 +123,82 @@ class StudioBackupRepository(
                 val existingKeys =
                     dao.allTapes().map { t -> "${t.createdAtMillis}:${t.title}" }.toMutableSet()
                 payload.tapes.forEach { rec ->
-                    val safeCreatedAt = rec.createdAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS)
-                    val safeDuration = rec.durationMs.coerceIn(0L, MAX_SAFE_DURATION_MS)
-                    val safeTitle = rec.title.trim().take(MAX_TITLE_LEN).ifBlank { "Restored Tape" }
-                    val key = "$safeCreatedAt:$safeTitle"
-                    if (key in existingKeys) return@forEach
-                    existingKeys += key
-                    val safeStatus =
-                        if (rec.segments.isNotEmpty()) TapeStatus.TRANSCRIBED.name else TapeStatus.SAVED.name
-                    val newId =
-                        dao.insertTape(
-                            TapeEntity(
-                                title = safeTitle,
-                                kind = rec.kind,
-                                status = safeStatus,
-                                createdAtMillis = safeCreatedAt,
-                                durationMs = safeDuration,
-                                audioPath = null,
-                                chunkDir = null,
-                                isDemo = rec.isDemo,
-                                waveformCsv = rec.waveformCsv,
-                                engineLabel = rec.engineLabel,
-                                note = rec.note ?: "Restored from backup (transcript & brief)",
-                                demoKey = rec.demoKey,
-                            ),
-                        )
-                    if (rec.segments.isNotEmpty()) {
-                        dao.insertSegments(
-                            rec.segments.map { s ->
-                                val start = s.startMs.coerceIn(0L, MAX_SAFE_DURATION_MS)
-                                val end = s.endMs.coerceIn(start, MAX_SAFE_DURATION_MS)
-                                SegmentEntity(tapeId = newId, startMs = start, endMs = end, text = s.text)
-                            },
-                        )
-                    }
-                    rec.bookmarks.forEach { b ->
-                        dao.insertBookmark(
-                            BookmarkEntity(
-                                tapeId = newId,
-                                positionMs = b.positionMs.coerceIn(0L, MAX_SAFE_DURATION_MS),
-                                label = b.label,
-                            ),
-                        )
-                    }
-                    rec.brief?.let { br ->
-                        val parsedBrief = runCatching { jsonCodec.decodeFromString<LectureBrief>(br.json) }.getOrNull()
-                        if (parsedBrief != null) {
-                            val sanitized =
-                                parsedBrief.copy(
-                                    tapeId = newId,
-                                    actionItems =
-                                    parsedBrief.actionItems.map { item ->
-                                        item.copy(
-                                            dueEpochDay = item.dueEpochDay?.coerceIn(MIN_EPOCH_DAY, MAX_EPOCH_DAY),
-                                        )
-                                    },
-                                )
-                            dao.upsertBrief(
-                                BriefEntity(
-                                    tapeId = newId,
-                                    json = jsonCodec.encodeToString(LectureBrief.serializer(), sanitized),
-                                    generatedAtMillis = br.generatedAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS),
-                                    pendingActions = sanitized.actionItems.count { !it.done },
-                                ),
-                            )
-                        }
-                    }
-                    restoredCount++
+                    if (restoreSingleTape(rec, jsonCodec, existingKeys)) restoredCount++
                 }
             }
             restoredCount
         }
+    }
+
+    private suspend fun restoreSingleTape(
+        rec: TapeBackupRecord,
+        jsonCodec: Json,
+        existingKeys: MutableSet<String>,
+    ): Boolean {
+        val safeCreatedAt = rec.createdAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS)
+        val safeDuration = rec.durationMs.coerceIn(0L, MAX_SAFE_DURATION_MS)
+        val safeTitle = rec.title.trim().take(MAX_TITLE_LEN).ifBlank { "Restored Tape" }
+        val key = "$safeCreatedAt:$safeTitle"
+        if (!existingKeys.add(key)) return false
+        val safeStatus = if (rec.segments.isNotEmpty()) TapeStatus.TRANSCRIBED.name else TapeStatus.SAVED.name
+        val newId =
+            dao.insertTape(
+                TapeEntity(
+                    title = safeTitle,
+                    kind = rec.kind,
+                    status = safeStatus,
+                    createdAtMillis = safeCreatedAt,
+                    durationMs = safeDuration,
+                    audioPath = null,
+                    chunkDir = null,
+                    isDemo = rec.isDemo,
+                    waveformCsv = rec.waveformCsv,
+                    engineLabel = rec.engineLabel,
+                    note = rec.note ?: "Restored from backup (transcript & brief)",
+                    demoKey = rec.demoKey,
+                ),
+            )
+        if (rec.segments.isNotEmpty()) {
+            dao.insertSegments(
+                rec.segments.map { s ->
+                    val start = s.startMs.coerceIn(0L, MAX_SAFE_DURATION_MS)
+                    val end = s.endMs.coerceIn(start, MAX_SAFE_DURATION_MS)
+                    SegmentEntity(tapeId = newId, startMs = start, endMs = end, text = s.text)
+                },
+            )
+        }
+        rec.bookmarks.forEach { b ->
+            dao.insertBookmark(
+                BookmarkEntity(
+                    tapeId = newId,
+                    positionMs = b.positionMs.coerceIn(0L, MAX_SAFE_DURATION_MS),
+                    label = b.label,
+                ),
+            )
+        }
+        restoreTapeBrief(newId, rec.brief, jsonCodec)
+        return true
+    }
+
+    private suspend fun restoreTapeBrief(tapeId: Long, brief: BriefBackupRecord?, jsonCodec: Json) {
+        val br = brief ?: return
+        val parsedBrief = runCatching { jsonCodec.decodeFromString<LectureBrief>(br.json) }.getOrNull() ?: return
+        val sanitized =
+            parsedBrief.copy(
+                tapeId = tapeId,
+                actionItems =
+                parsedBrief.actionItems.map { item ->
+                    item.copy(dueEpochDay = item.dueEpochDay?.coerceIn(MIN_EPOCH_DAY, MAX_EPOCH_DAY))
+                },
+            )
+        dao.upsertBrief(
+            BriefEntity(
+                tapeId = tapeId,
+                json = jsonCodec.encodeToString(LectureBrief.serializer(), sanitized),
+                generatedAtMillis = br.generatedAtMillis.coerceIn(0L, MAX_SAFE_TIMESTAMP_MS),
+                pendingActions = sanitized.actionItems.count { !it.done },
+            ),
+        )
     }
 
     private companion object {

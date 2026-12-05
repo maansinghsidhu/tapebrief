@@ -86,18 +86,6 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
         }
     }
 
-    private fun copyBounded(input: java.io.InputStream, out: FileOutputStream, maxBytes: Long) {
-        val buffer = ByteArray(COPY_BUFFER_BYTES)
-        var total = 0L
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            total += read
-            require(total <= maxBytes) { "Audio file exceeds the 96 MB import limit." }
-            out.write(buffer, 0, read)
-        }
-    }
-
     private fun decodeFileWithExtractor(file: File): ShortArray {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
@@ -272,9 +260,22 @@ class AudioImporter(private val context: Context, private val dao: TapeDao, priv
     private companion object {
         const val TIMEOUT_US = 10_000L
         const val MIN_BUFFER_CAPACITY = 1024
-        const val COPY_BUFFER_BYTES = 16 * 1024
         const val MAX_IMPORT_BYTES = 96L * 1024L * 1024L
         const val MAX_MONO_SAMPLES = 48_000_000
         const val MAX_IDLE_ITERATIONS = 5_000
+    }
+}
+
+private const val COPY_BUFFER_BYTES = 16 * 1024
+
+private fun copyBounded(input: java.io.InputStream, out: FileOutputStream, maxBytes: Long) {
+    val buffer = ByteArray(COPY_BUFFER_BYTES)
+    var total = 0L
+    while (true) {
+        val read = input.read(buffer)
+        if (read < 0) break
+        total += read
+        require(total <= maxBytes) { "Audio file exceeds the 96 MB import limit." }
+        out.write(buffer, 0, read)
     }
 }

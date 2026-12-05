@@ -43,6 +43,8 @@ data class TapeDetailUiState(
     val message: String? = null,
 )
 
+// Public ViewModel state, playback, transcript, brief generation, and lifecycle cleanup handlers.
+@Suppress("TooManyFunctions")
 @OptIn(ExperimentalCoroutinesApi::class)
 class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
     val player: TapePlayer = container.tapePlayer
