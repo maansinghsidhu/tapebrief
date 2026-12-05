@@ -27,6 +27,13 @@ fi
 echo "Installing $APK..."
 adb install -r "$APK"
 
+# Warm up app & clear any post-boot system dialogs on slow CI emulators
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+sleep 6
+adb shell am force-stop "$APP_ID" || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!

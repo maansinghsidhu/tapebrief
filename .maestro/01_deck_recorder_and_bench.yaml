@@ -4,7 +4,7 @@ appId: io.appfactory.tapebrief
     clearState: true
 - extendedWaitUntil:
     visible: "TapeBrief"
-    timeout: 15000
+    timeout: 30000
 - assertVisible: "Nothing listens unless you press REC."
 - takeScreenshot: btn_01_deck_empty
 
