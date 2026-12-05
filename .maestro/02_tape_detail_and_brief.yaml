@@ -54,10 +54,6 @@ appId: io.appfactory.tapebrief
 - takeScreenshot: btn_13_detail_transport_controls
 
 # 3. Transcript filtering
-- scrollUntilVisible:
-    element: "Filter transcript lines.*"
-    direction: UP
-    timeout: 10000
 - tapOn: "Filter transcript lines.*"
 - inputText: "monopoly"
 - hideKeyboard
@@ -65,6 +61,7 @@ appId: io.appfactory.tapebrief
     visible: ".*monopoly.*"
     timeout: 5000
 - takeScreenshot: btn_15_detail_transcript_filtered
+- tapOn: "Clear search"
 
 # 3. Rename & Export menu
 - tapOn: "Rename tape"

@@ -608,28 +608,35 @@ private fun TranscriptTabContent(
             if (filter.isBlank()) segments else segments.filter { it.text.contains(filter, ignoreCase = true) }
         }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp),
-    ) {
-        item(key = "transcript_filter") {
-            OutlinedTextField(
-                value = filter,
-                onValueChange = onFilterChange,
-                placeholder = { Text(stringResource(R.string.detail_filter_placeholder)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
-        itemsIndexed(displayed, key = { _, seg -> seg.id }) { _, seg ->
-            val isActive = activeIndex >= 0 && segments.getOrNull(activeIndex)?.id == seg.id
-            TranscriptLogbookRow(
-                segment = seg,
-                isActive = isActive,
-                onClick = { onSeekTo(seg.startMs) },
-            )
-            StudioHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
+    Column(modifier = Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = filter,
+            onValueChange = onFilterChange,
+            placeholder = { Text(stringResource(R.string.detail_filter_placeholder)) },
+            singleLine = true,
+            trailingIcon = {
+                if (filter.isNotEmpty()) {
+                    IconButton(onClick = { onFilterChange("") }) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_search))
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(bottom = 32.dp),
+        ) {
+            itemsIndexed(displayed, key = { _, seg -> seg.id }) { _, seg ->
+                val isActive = activeIndex >= 0 && segments.getOrNull(activeIndex)?.id == seg.id
+                TranscriptLogbookRow(
+                    segment = seg,
+                    isActive = isActive,
+                    onClick = { onSeekTo(seg.startMs) },
+                )
+                StudioHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
         }
     }
 }
