@@ -53,7 +53,15 @@ appId: io.appfactory.tapebrief
     visible: "Plan & Studio Tier"
     timeout: 5000
 - assertVisible: "Free vs\\. Pro Studio"
+- scrollUntilVisible:
+    element: "Lifetime Bench"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Lifetime Bench"
+- scrollUntilVisible:
+    element: "Switch Back to Free Tier"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Switch Back to Free Tier"
 - extendedWaitUntil:
     visible: "FREE TIER"

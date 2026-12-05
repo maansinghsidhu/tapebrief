@@ -61,7 +61,7 @@ appId: io.appfactory.tapebrief
 - inputText: "monopoly"
 - hideKeyboard
 - extendedWaitUntil:
-    visible: ".*Monopoly.*"
+    visible: ".*monopoly.*"
     timeout: 5000
 - takeScreenshot: btn_15_detail_transcript_filtered
 
