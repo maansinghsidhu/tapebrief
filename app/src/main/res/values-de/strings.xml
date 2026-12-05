@@ -113,8 +113,8 @@
     <!-- Tape detail & waveform -->
     <string name="detail_empty_placeholder">Wähle ein Tape aus dem Deck, um Wellenform, Transkript und KI-Brief zu prüfen.</string>
     <string name="detail_tab_transcript">Transkript (%1$d)</string>
-    <string name="detail_tab_brief">Brief</string>
-    <string name="detail_tab_brief_pro">Brief · Pro</string>
+    <string name="detail_tab_brief">Kurzfassung</string>
+    <string name="detail_tab_brief_pro">Kurzfassung · Pro</string>
     <string name="detail_delete_title">Tape löschen?</string>
     <string name="detail_delete_body">Entfernt Audio, Transkript, Lesezeichen und Brief von diesem Gerät.</string>
     <string name="cd_back_to_deck">Zurück zum Deck</string>
@@ -356,7 +356,7 @@
     <string name="sub_status_free">Unbegrenzte Kernaufnahme &amp; Transkription</string>
     <string name="sub_badge_pro_active">PRO AKTIV</string>
     <string name="sub_badge_free_tier">GRATIS-STUFE</string>
-    <string name="sub_compare_title">Free vs. Pro Studio</string>
+    <string name="sub_compare_title">Kostenlos vs. Pro Studio</string>
     <string name="sub_feat_1">Absturzsichere 5s-Aufnahme &amp; Wellenformen</string>
     <string name="sub_feat_2">Offline-Sprachmodelle Vosk &amp; Whisper</string>
     <string name="sub_feat_3">Transkript-Volltextsuche &amp; MD/SRT/WAV-Export</string>
@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Transkribiere dieses Tape vor dem Erstellen eines Briefs.</string>
     <string name="msg_export_failed">Export fehlgeschlagen.</string>
     <string name="msg_pro_preview_enabled">Pro-Vorschau aktiviert.</string>
+    <string name="msg_anki_copied">%1$d Lernkarten (Anki TSV) in die Zwischenablage kopiert.</string>
+    <string name="msg_recorder_start_failed">Aufnahmedienst konnte nicht gestartet werden.</string>
+    <string name="msg_recorder_command_failed">Aufnahmebefehl konnte nicht gesendet werden.</string>
+    <string name="msg_mic_permission_required">Mikrofonberechtigung ist für die Aufnahme erforderlich.</string>
+    <string name="bench_tape_title_format">Testbank · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

@@ -720,6 +720,7 @@ private fun TapeDetailPane(
         onToggleActionItem = { id, idx -> detailVm.generateOrToggleBrief(id, idx) },
         onExport = { fmt -> detailVm.shareExport(fmt) },
         onExportIcs = { detailVm.shareExport(null) },
+        onCopyAnkiTsv = detailVm::notifyAnkiCopied,
         onEnableProPreview = detailVm::enableProPreview,
         onOpenModelHub = onOpenModelHub,
         onInTapeFilterChange = detailVm::setInTapeFilter,

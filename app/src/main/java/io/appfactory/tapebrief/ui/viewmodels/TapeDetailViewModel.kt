@@ -255,6 +255,10 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun notifyAnkiCopied(count: Int) {
+        message.value = AppLocaleManager.getString(container.appContext, R.string.msg_anki_copied, count)
+    }
+
     fun consumeMessage() {
         message.value = null
     }

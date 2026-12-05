@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -75,6 +76,7 @@ fun BriefTabContent(
     onGenerateBrief: () -> Unit,
     onToggleActionItem: (Int) -> Unit,
     onExportIcs: () -> Unit,
+    onCopyAnkiTsv: (Int) -> Unit = {},
     onSeekTo: (Long) -> Unit,
 ) {
     if (tier == AppTier.FREE) {
@@ -96,7 +98,7 @@ fun BriefTabContent(
             item { ActionItemsSection(brief, onExportIcs, onToggleActionItem, onSeekTo) }
         }
         if (brief.chapters.isNotEmpty()) item { ChaptersSection(brief, onSeekTo) }
-        if (brief.flashcards.isNotEmpty()) item { FlashcardsSection(brief, onSeekTo) }
+        if (brief.flashcards.isNotEmpty()) item { FlashcardsSection(brief, onCopyAnkiTsv, onSeekTo) }
     }
 }
 
@@ -273,7 +275,11 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
+private fun FlashcardsSection(
+    brief: LectureBrief,
+    onCopyAnkiTsv: (Int) -> Unit,
+    onSeekTo: (Long) -> Unit,
+) {
     val clipboard = LocalClipboardManager.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
@@ -285,6 +291,7 @@ private fun FlashcardsSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
             onClick = {
                 val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
                 clipboard.setText(AnnotatedString(tsv))
+                onCopyAnkiTsv(brief.flashcards.size)
             },
             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
         ) {
@@ -316,10 +323,11 @@ private fun BriefSectionHeading(text: String) {
 
 @Composable
 private fun ActionItemRow(item: ActionItem, onToggle: () -> Unit, onSeek: () -> Unit) {
+    val activeLocale = LocalConfiguration.current.locales[0]
     val dueLabel =
         item.dueEpochDay?.let { epoch ->
             runCatching {
-                LocalDate.ofEpochDay(epoch).format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+                LocalDate.ofEpochDay(epoch).format(DateTimeFormatter.ofPattern("EEE, MMM d", activeLocale))
             }.getOrNull()
         }
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {

@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">ब्रीफ बनाने से पहले इस टेप को ट्रांसक्राइब करें।</string>
     <string name="msg_export_failed">एक्सपोर्ट विफल रहा।</string>
     <string name="msg_pro_preview_enabled">प्रो प्रीव्यू सक्षम किया गया।</string>
+    <string name="msg_anki_copied">%1$d फ़्लैशकार्ड (Anki TSV) क्लिपबोर्ड पर कॉपी किए गए।</string>
+    <string name="msg_recorder_start_failed">रिकॉर्डर सेवा शुरू नहीं हो सकी।</string>
+    <string name="msg_recorder_command_failed">रिकॉर्डर कमांड भेजा नहीं जा सका।</string>
+    <string name="msg_mic_permission_required">रिकॉर्ड करने के लिए माइक्रोफ़ोन अनुमति आवश्यक है।</string>
+    <string name="bench_tape_title_format">बेंच · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

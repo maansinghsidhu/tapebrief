@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">生成简报前请先转写此磁带。</string>
     <string name="msg_export_failed">导出失败。</string>
     <string name="msg_pro_preview_enabled">已启用 Pro 预览。</string>
+    <string name="msg_anki_copied">已将 %1$d 张记忆卡（Anki TSV）复制到剪贴板。</string>
+    <string name="msg_recorder_start_failed">无法启动录音服务。</string>
+    <string name="msg_recorder_command_failed">无法发送录音指令。</string>
+    <string name="msg_mic_permission_required">录音需要麦克风权限。</string>
+    <string name="bench_tape_title_format">测试台 · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

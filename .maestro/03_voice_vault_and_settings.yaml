@@ -1,0 +1,146 @@
+appId: io.appfactory.tapebrief
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Load demo lecture & meeting"
+    timeout: 15000
+- tapOn: "Load demo lecture & meeting"
+- extendedWaitUntil:
+    visible: ".*ECON 101.*"
+    timeout: 15000
+- tapOn: "Back to Deck"
+
+# 1. Voice Vault Free Gate -> Pro Preview -> Suggested Question -> Grounded Answer -> Citation Jump
+- tapOn: "Vault"
+- extendedWaitUntil:
+    visible: "Local Semantic Voice Vault \\(Pro\\)"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/21_vault_free_gate
+
+- tapOn: "Enable Pro Preview \\(Free\\)"
+- extendedWaitUntil:
+    visible: "Search Local Voice Vault"
+    timeout: 5000
+- tapOn: "What did the professor say about midterm grading\\?"
+- extendedWaitUntil:
+    visible: "Grounded Answer"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/22_vault_grounded_answer
+
+- scrollUntilVisible:
+    element: "Audio Citations.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn: ".*ECON 101.*"
+- extendedWaitUntil:
+    visible: "Transcript.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/23_vault_citation_jump
+
+- tapOn: "Back to Deck"
+
+# 2. Settings -> Subscription Tiers -> Policies -> Theme -> Language -> Cache -> Licenses -> Developer Preview
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Studio Settings"
+    timeout: 5000
+- assertVisible: "Offline Studio & Local Backup"
+- takeScreenshot: maestro-artifacts/buttons/24_settings_top
+
+- tapOn: "Compare Tiers & Manage Plan"
+- extendedWaitUntil:
+    visible: "Plan & Studio Tier"
+    timeout: 5000
+- assertVisible: "Free vs\\. Pro Studio"
+- tapOn: "Lifetime Bench"
+- tapOn: "Switch Back to Free Tier"
+- extendedWaitUntil:
+    visible: "FREE TIER"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/25_subscription_tiers
+
+- scrollUntilVisible:
+    element: "Restore Purchases"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Restore Purchases"
+- extendedWaitUntil:
+    visible: ".*No active Play purchase.*"
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Terms of Service"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Terms of Service"
+- extendedWaitUntil:
+    visible: "Local-First Ownership"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/26_policy_terms_dialog
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Back to Settings"
+    direction: UP
+    timeout: 10000
+- tapOn: "Back to Settings"
+- extendedWaitUntil:
+    visible: "Studio Settings"
+    timeout: 5000
+
+- scrollUntilVisible:
+    element: "Studio Daylight"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Studio Daylight"
+- takeScreenshot: maestro-artifacts/buttons/27_settings_light_theme
+
+- tapOn: "Obsidian Dark"
+- scrollUntilVisible:
+    element: "Language"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Language"
+- extendedWaitUntil:
+    visible: "App Language"
+    timeout: 5000
+- assertVisible: "العربية"
+- assertVisible: "Deutsch"
+- takeScreenshot: maestro-artifacts/buttons/28_settings_language_dialog
+- tapOn: "Cancel"
+
+- scrollUntilVisible:
+    element: "Clear Export & Temp Cache"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Clear Export & Temp Cache"
+- extendedWaitUntil:
+    visible: "Clear Export & Temp Cache\\?"
+    timeout: 5000
+- tapOn: "Clear Cache"
+- extendedWaitUntil:
+    visible: ".*Export cache.*|.*Cleared.*"
+    timeout: 5000
+- takeScreenshot: maestro-artifacts/buttons/29_settings_cache_cleared
+
+- scrollUntilVisible:
+    element: "Open-Source Licenses"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Open-Source Licenses"
+- extendedWaitUntil:
+    visible: "TapeBrief \\(Apache License 2\\.0\\)"
+    timeout: 5000
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Developer / Preview"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Developer / Preview"
+- scrollUntilVisible:
+    element: "Pro Studio Preview"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Pro Studio Preview"
+- takeScreenshot: maestro-artifacts/buttons/30_settings_developer_preview

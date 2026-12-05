@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Transcrivez cette bande avant de générer une synthèse.</string>
     <string name="msg_export_failed">Échec de l\'exportation.</string>
     <string name="msg_pro_preview_enabled">Aperçu Pro activé.</string>
+    <string name="msg_anki_copied">%1$d cartes (Anki TSV) copiées dans le presse-papiers.</string>
+    <string name="msg_recorder_start_failed">Impossible de démarrer le service d’enregistrement.</string>
+    <string name="msg_recorder_command_failed">Impossible d’envoyer la commande d’enregistrement.</string>
+    <string name="msg_mic_permission_required">L’autorisation du microphone est requise pour enregistrer.</string>
+    <string name="bench_tape_title_format">Banc · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

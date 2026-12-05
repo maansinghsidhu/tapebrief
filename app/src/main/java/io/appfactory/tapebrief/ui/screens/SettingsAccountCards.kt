@@ -44,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -180,14 +181,15 @@ private fun SignedInProfileHeader(account: AccountState.SignedIn, lastSyncedAtMs
                 .joinToString("") { it.first().uppercaseChar().toString() }
                 .ifBlank { account.email.firstOrNull()?.uppercaseChar()?.toString() ?: "T" }
         }
+    val activeLocale = LocalConfiguration.current.locales[0]
     val syncTimeLabel =
         if (lastSyncedAtMs > 0L) {
             val formatted =
-                remember(lastSyncedAtMs) {
+                remember(lastSyncedAtMs, activeLocale) {
                     Instant
                         .ofEpochMilli(lastSyncedAtMs)
                         .atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern("MMM d · HH:mm"))
+                        .format(DateTimeFormatter.ofPattern("MMM d · HH:mm", activeLocale))
                 }
             stringResource(R.string.settings_last_synced_format, formatted)
         } else {

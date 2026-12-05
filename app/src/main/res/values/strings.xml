@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Transcribe this tape before generating a brief.</string>
     <string name="msg_export_failed">Export failed.</string>
     <string name="msg_pro_preview_enabled">Pro Preview enabled.</string>
+    <string name="msg_anki_copied">Copied %1$d flashcards (Anki TSV) to clipboard.</string>
+    <string name="msg_recorder_start_failed">Unable to start recorder service.</string>
+    <string name="msg_recorder_command_failed">Unable to send recorder command.</string>
+    <string name="msg_mic_permission_required">Microphone permission is required to record.</string>
+    <string name="bench_tape_title_format">Bench · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

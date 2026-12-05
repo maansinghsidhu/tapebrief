@@ -106,6 +106,9 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Executive summary").assertIsDisplayed()
         composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Action items"))
         composeRule.onNodeWithText("Action items").assertIsDisplayed()
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Copy Anki TSV"))
+        composeRule.onNodeWithText("Copy Anki TSV").performClick()
+        waitForText("flashcards (Anki TSV)", substring = true)
     }
 
     private fun navigateToDeckIfCompact() {
@@ -129,7 +132,7 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Studio Daylight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Distribution:", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.mainClock.advanceTimeBy(5_000L)
-        waitForNoText("Brief generated", "Pro Preview enabled", "Demo lecture")
+        waitForNoText("Brief generated", "Pro Preview enabled", "Demo lecture", "Anki TSV")
         composeRule.onNodeWithText("Developer / Preview").performScrollTo().performClick()
         waitForText("Pro Studio Preview")
         composeRule.onNodeWithText("Pro Studio Preview").performScrollTo().assertIsDisplayed()

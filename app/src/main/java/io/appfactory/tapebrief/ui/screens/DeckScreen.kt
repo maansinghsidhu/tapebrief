@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -369,7 +370,11 @@ private fun EmptyDeckBench(
         ) {
             Icon(Icons.Rounded.Mic, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.deck_btn_record), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.deck_btn_record),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+            )
         }
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedButton(
@@ -379,7 +384,11 @@ private fun EmptyDeckBench(
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.deck_btn_load_demo), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.deck_btn_load_demo),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+            )
         }
         Spacer(modifier = Modifier.height(6.dp))
         TextButton(
@@ -496,13 +505,14 @@ private fun TapeCardRow(tape: Tape, selected: Boolean, onClick: () -> Unit) {
         } else {
             BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         }
+    val activeLocale = LocalConfiguration.current.locales[0]
     val dateLabel =
-        remember(tape.createdAtMillis) {
+        remember(tape.createdAtMillis, activeLocale) {
             runCatching {
                 Instant
                     .ofEpochMilli(tape.createdAtMillis)
                     .atZone(ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofPattern("MMM d · HH:mm"))
+                    .format(DateTimeFormatter.ofPattern("MMM d · HH:mm", activeLocale))
             }.getOrDefault("")
         }
 
@@ -669,7 +679,7 @@ fun StartRecordingSheet(
             ) {
                 Icon(Icons.Rounded.Mic, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.sheet_record_btn_mic))
+                Text(stringResource(R.string.sheet_record_btn_mic), textAlign = TextAlign.Center)
             }
             val benchKey =
                 when (selectedKind) {
@@ -681,7 +691,7 @@ fun StartRecordingSheet(
                 onClick = { onStartBenchRecording(selectedKind, customTitle, benchKey) },
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
-                Text(stringResource(R.string.sheet_record_btn_bench))
+                Text(stringResource(R.string.sheet_record_btn_bench), textAlign = TextAlign.Center)
             }
             Spacer(modifier = Modifier.height(16.dp))
         }

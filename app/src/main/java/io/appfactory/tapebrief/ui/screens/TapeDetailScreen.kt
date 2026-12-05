@@ -105,6 +105,7 @@ fun TapeDetailScreen(
     onToggleActionItem: (Long, Int) -> Unit,
     onExport: (ExportFormat) -> Unit,
     onExportIcs: () -> Unit,
+    onCopyAnkiTsv: (Int) -> Unit = {},
     onEnableProPreview: () -> Unit,
     onOpenModelHub: () -> Unit,
     onInTapeFilterChange: (String) -> Unit,
@@ -136,7 +137,8 @@ fun TapeDetailScreen(
             )
             DetailWorkspaceTabs(
                 selectedTab, { selectedTab = it }, state, tape, onInTapeFilterChange, onSeekTo,
-                onTranscribeNow, onOpenModelHub, onEnableProPreview, onGenerateBrief, onToggleActionItem, onExportIcs,
+                onTranscribeNow, onOpenModelHub, onEnableProPreview, onGenerateBrief, onToggleActionItem,
+                onExportIcs, onCopyAnkiTsv,
             )
         }
     }
@@ -191,6 +193,7 @@ private fun DetailWorkspaceTabs(
     onGenerateBrief: (Long) -> Unit,
     onToggleActionItem: (Long, Int) -> Unit,
     onExportIcs: () -> Unit,
+    onCopyAnkiTsv: (Int) -> Unit,
 ) {
     PrimaryTabRow(selectedTabIndex = selectedTab) {
         Tab(
@@ -236,6 +239,7 @@ private fun DetailWorkspaceTabs(
             onGenerateBrief = { onGenerateBrief(tape.id) },
             onToggleActionItem = { idx -> onToggleActionItem(tape.id, idx) },
             onExportIcs = onExportIcs,
+            onCopyAnkiTsv = onCopyAnkiTsv,
             onSeekTo = onSeekTo,
         )
     }

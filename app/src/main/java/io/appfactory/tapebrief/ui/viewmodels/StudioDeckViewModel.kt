@@ -163,7 +163,8 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
         runCatching {
             ContextCompat.startForegroundService(container.appContext, intent)
         }.onFailure { err ->
-            message.value = err.message ?: "Unable to start recorder service."
+            message.value =
+                err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_recorder_start_failed)
         }
     }
 
@@ -185,7 +186,8 @@ class StudioDeckViewModel(private val container: AppContainer) : ViewModel() {
         runCatching {
             container.appContext.startService(intent)
         }.onFailure { err ->
-            message.value = err.message ?: "Unable to send recorder command."
+            message.value =
+                err.message ?: AppLocaleManager.getString(container.appContext, R.string.msg_recorder_command_failed)
         }
     }
 

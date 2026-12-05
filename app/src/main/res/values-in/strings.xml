@@ -356,7 +356,7 @@
     <string name="sub_status_free">Rekaman inti &amp; transkripsi tanpa batas</string>
     <string name="sub_badge_pro_active">PRO AKTIF</string>
     <string name="sub_badge_free_tier">TINGKAT GRATIS</string>
-    <string name="sub_compare_title">Free vs. Pro Studio</string>
+    <string name="sub_compare_title">Gratis vs. Pro Studio</string>
     <string name="sub_feat_1">Rekaman 5 dtk tahan-crash &amp; bentuk gelombang</string>
     <string name="sub_feat_2">Model suara offline Vosk &amp; Whisper</string>
     <string name="sub_feat_3">Pencarian FTS transkrip &amp; ekspor MD/SRT/WAV</string>
@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Transkripsi pita ini sebelum membuat ringkasan.</string>
     <string name="msg_export_failed">Ekspor gagal.</string>
     <string name="msg_pro_preview_enabled">Pratinjau Pro diaktifkan.</string>
+    <string name="msg_anki_copied">%1$d kartu flash (Anki TSV) disalin ke papan klip.</string>
+    <string name="msg_recorder_start_failed">Tidak dapat memulai layanan perekam.</string>
+    <string name="msg_recorder_command_failed">Tidak dapat mengirim perintah perekam.</string>
+    <string name="msg_mic_permission_required">Izin mikrofon diperlukan untuk merekam.</string>
+    <string name="bench_tape_title_format">Bangku · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

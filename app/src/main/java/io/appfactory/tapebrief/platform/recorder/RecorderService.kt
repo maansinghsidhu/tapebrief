@@ -12,9 +12,11 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.TapeBriefApplication
 import io.appfactory.tapebrief.domain.model.Bookmark
 import io.appfactory.tapebrief.domain.model.TapeKind
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,7 +72,9 @@ class RecorderService : Service() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            container.recordingSession.fail("Microphone permission is required to record.")
+            container.recordingSession.fail(
+                AppLocaleManager.getString(this, R.string.msg_mic_permission_required),
+            )
             stopSelf()
             return
         }
@@ -78,7 +82,9 @@ class RecorderService : Service() {
         val notification =
             RecorderNotifications.buildRecorderNotification(this, title, 0L, paused = false, isBench = false)
         if (!startForegroundCompat(notification)) {
-            container.recordingSession.fail("Microphone foreground service could not start.")
+            container.recordingSession.fail(
+                AppLocaleManager.getString(this, R.string.msg_recorder_start_failed),
+            )
             stopSelf()
             return
         }
@@ -116,8 +122,10 @@ class RecorderService : Service() {
     private fun resolveTitle(rawTitle: String?, kind: TapeKind): String {
         val custom = rawTitle?.trim().orEmpty()
         if (custom.isNotBlank()) return custom
-        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US))
-        return "${kind.label} · $stamp"
+        val localizedKind = AppLocaleManager.getString(this, kind.labelRes)
+        val locale = AppLocaleManager.wrapContext(this).resources.configuration.locales[0] ?: Locale.getDefault()
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM d, HH:mm", locale))
+        return AppLocaleManager.getString(this, R.string.recorded_tape_title_format, localizedKind, stamp)
     }
 
     private fun handlePauseResume() {
@@ -133,7 +141,9 @@ class RecorderService : Service() {
         val tapeId = activeTapeId ?: return
         val pos = currentElapsedMs
         val index = container.recordingSession.state.value.bookmarks.size + 1
-        val label = customLabel?.trim()?.takeIf { it.isNotEmpty() } ?: "Bookmark $index"
+        val label =
+            customLabel?.trim()?.takeIf { it.isNotEmpty() }
+                ?: AppLocaleManager.getString(this, R.string.msg_bookmark_default, index)
         serviceScope.launch(Dispatchers.IO) {
             runCatching {
                 val id = container.recordingStore.addBookmark(tapeId, pos, label)
