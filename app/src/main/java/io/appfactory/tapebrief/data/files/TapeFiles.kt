@@ -8,8 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class TapeFiles(private val root: File) {
     private val dirSeq = AtomicInteger(0)
 
-    fun newTapeDir(stamp: Long): File =
-        File(root, "tape_${stamp}_${dirSeq.incrementAndGet()}").apply { mkdirs() }
+    fun newTapeDir(stamp: Long): File = File(root, "tape_${stamp}_${dirSeq.incrementAndGet()}").apply { mkdirs() }
 
     fun chunkDir(tapeDir: File): File = File(tapeDir, "chunks")
 
