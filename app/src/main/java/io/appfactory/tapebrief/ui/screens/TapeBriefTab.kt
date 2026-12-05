@@ -275,11 +275,7 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlashcardsSection(
-    brief: LectureBrief,
-    onCopyAnkiTsv: (Int) -> Unit,
-    onSeekTo: (Long) -> Unit,
-) {
+private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit, onSeekTo: (Long) -> Unit) {
     val clipboard = LocalClipboardManager.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
