@@ -54,7 +54,7 @@
     <string name="engine_family_vosk">Vosk · Kaldi</string>
     <string name="engine_family_whisper">Whisper · whisper.cpp</string>
     <string name="engine_family_demo">منصة التجربة</string>
-    <string name="ram_tier_low">خفيف (&lt; 3 غيغابايت RAM)</string>
+    <string name="ram_tier_low">خفيف (أقل من 3 غيغابايت RAM)</string>
     <string name="ram_tier_mid">متوازن (3–6 غيغابايت RAM)</string>
     <string name="ram_tier_high">استوديو (6 غيغابايت+ RAM)</string>
     <string name="model_vosk_en_small_name">Vosk الإنجليزية الصغير</string>

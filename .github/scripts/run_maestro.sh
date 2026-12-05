@@ -43,13 +43,12 @@ else
   sleep 4
 fi
 
-# Collect named screenshots into maestro-artifacts/buttons/ regardless of Maestro CWD behavior
-if [ -d ".maestro/maestro-artifacts/buttons" ]; then
-  find .maestro/maestro-artifacts/buttons -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
-  rm -rf .maestro/maestro-artifacts
-fi
-find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
-find .maestro -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
+# Collect named button screenshots into maestro-artifacts/buttons/<nn>_<screen>_<action>.png
+while IFS= read -r -d '' png; do
+  base=$(basename "$png")
+  clean="${base#btn_}"
+  mv -f "$png" "maestro-artifacts/buttons/$clean"
+done < <(find . .maestro maestro-artifacts/debug -maxdepth 4 -name 'btn_*.png' -print0 2>/dev/null || true)
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -INT screenrecord || true
@@ -74,54 +73,13 @@ for LOCALE in "${LOCALES[@]}"; do
 
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
 
-  # Locate and tap the Settings tab in the 3-item bottom NavigationBar (RTL-aware)
-  if adb shell uiautomator dump /sdcard/uidump.xml >/dev/null 2>&1; then
-    adb pull /sdcard/uidump.xml /tmp/uidump.xml >/dev/null 2>&1 || true
-    COORDS=$(python3 - "$LOCALE" <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-locale = sys.argv[1]
-try:
-    root = ET.parse("/tmp/uidump.xml").getroot()
-except Exception:
-    sys.exit(0)
-candidates = []
-for node in root.iter("node"):
-    if node.attrib.get("clickable") == "true":
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
-        if not m:
-            continue
-        x1, y1, x2, y2 = map(int, m.groups())
-        w = x2 - x1
-        h = y2 - y1
-        if y1 >= 1800 and 150 <= w <= 500 and 80 <= h <= 300:
-            candidates.append((x1, y1, x2, y2))
-# Group by y1 within 30px to find the 3-tab bottom bar row
-best_row = []
-for c in candidates:
-    row = [o for o in candidates if abs(o[1] - c[1]) <= 30]
-    if len(row) == 3:
-        best_row = sorted(row, key=lambda r: r[0])
-        break
-if best_row:
-    target = best_row[0] if locale == "ar" else best_row[-1]
-    print(f"{(target[0]+target[2])//2} {(target[1]+target[3])//2}")
-PY
-)
-    if [ -n "$COORDS" ]; then
-      adb shell input tap $COORDS
-      sleep 2
-      adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
-    else
-      echo "WARN: Could not detect bottom bar bounds for $LOCALE; tapping fallback coordinate."
-      if [ "$LOCALE" = "ar" ]; then
-        adb shell input tap 180 2260
-      else
-        adb shell input tap 900 2260
-      fi
-      sleep 2
-      adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
-    fi
+  if [ "$LOCALE" = "ar" ]; then
+    adb shell input tap 180 2260
+  else
+    adb shell input tap 900 2260
   fi
+  sleep 2
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
 
   if adb logcat -d | grep -E "FATAL EXCEPTION" | grep -q "$APP_ID"; then
     echo "ERROR: FATAL EXCEPTION detected in logcat for locale $LOCALE"
@@ -167,9 +125,19 @@ make_sheet("maestro-artifacts/buttons/*.png", "maestro-artifacts/buttons_contact
 make_sheet("maestro-artifacts/i18n/*.png", "maestro-artifacts/i18n_contact_sheet.png", cols=6)
 PY
 
-echo "Button screenshots: $(find maestro-artifacts/buttons -name '*.png' | wc -l)"
-echo "i18n screenshots: $(find maestro-artifacts/i18n -name '*.png' | wc -l)"
+BTN_COUNT=$(find maestro-artifacts/buttons -name '*.png' | wc -l)
+I18N_COUNT=$(find maestro-artifacts/i18n -name '*.png' | wc -l)
+echo "Button screenshots: $BTN_COUNT"
+echo "i18n screenshots: $I18N_COUNT"
 
+if [ "$BTN_COUNT" -lt 25 ]; then
+  echo "ERROR: Expected >= 25 button screenshots, got $BTN_COUNT"
+  exit 1
+fi
+if [ "$I18N_COUNT" -lt 26 ]; then
+  echo "ERROR: Expected 26 i18n screenshots, got $I18N_COUNT"
+  exit 1
+fi
 if [ "$I18N_FAIL" -ne 0 ]; then
   exit 1
 fi

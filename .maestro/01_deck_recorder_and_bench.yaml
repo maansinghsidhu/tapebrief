@@ -6,7 +6,7 @@ appId: io.appfactory.tapebrief
     visible: "TapeBrief"
     timeout: 15000
 - assertVisible: "Nothing listens unless you press REC."
-- takeScreenshot: maestro-artifacts/buttons/01_deck_empty
+- takeScreenshot: btn_01_deck_empty
 
 # 1. Empty deck -> Record memo or lecture -> StartRecordingSheet -> Bench live recording
 - tapOn: "Record memo or lecture"
@@ -15,7 +15,7 @@ appId: io.appfactory.tapebrief
     timeout: 5000
 - assertVisible: "Start Microphone Recording"
 - assertVisible: "Record Demo Bench Signal (No Mic)"
-- takeScreenshot: maestro-artifacts/buttons/02_deck_start_recording_sheet
+- takeScreenshot: btn_02_deck_start_recording_sheet
 
 - tapOn: "Lecture"
 - tapOn: "Tape title (optional)"
@@ -26,7 +26,7 @@ appId: io.appfactory.tapebrief
     visible: "BENCH · SYNTHETIC SIGNAL"
     timeout: 10000
 - assertVisible: "16 kHz PCM"
-- takeScreenshot: maestro-artifacts/buttons/03_live_recorder_active
+- takeScreenshot: btn_03_live_recorder_active
 
 # 2. Live recorder controls: Quick Bookmark, Label Bookmark, Pause, Resume, Stop & Save
 - tapOn: "\\+ Bookmark"
@@ -44,14 +44,14 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "Key Equation"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/04_live_recorder_bookmarks
+- takeScreenshot: btn_04_live_recorder_bookmarks
 
 - tapOn: "Pause"
 - extendedWaitUntil:
     visible: "PAUSED · CHUNKS SAFE"
     timeout: 5000
 - assertVisible: "Resume"
-- takeScreenshot: maestro-artifacts/buttons/05_live_recorder_paused
+- takeScreenshot: btn_05_live_recorder_paused
 
 - tapOn: "Resume"
 - extendedWaitUntil:
@@ -62,14 +62,14 @@ appId: io.appfactory.tapebrief
     visible: "Physics Seminar"
     timeout: 10000
 - assertVisible: "All tapes"
-- takeScreenshot: maestro-artifacts/buttons/06_deck_after_bench_save
+- takeScreenshot: btn_06_deck_after_bench_save
 
 # 3. Top bar Load Demo icon -> opens first demo tape -> Back to Deck -> Filter & Search
 - tapOn: "Load demo lecture and meeting"
 - extendedWaitUntil:
     visible: ".*ECON 101.*"
     timeout: 15000
-- takeScreenshot: maestro-artifacts/buttons/07_deck_demo_loaded
+- takeScreenshot: btn_07_deck_demo_loaded
 
 - tapOn: "Back to Deck"
 - extendedWaitUntil:
@@ -80,7 +80,7 @@ appId: io.appfactory.tapebrief
     visible: ".*Product Sync.*"
     timeout: 5000
 - assertNotVisible: "Physics Seminar"
-- takeScreenshot: maestro-artifacts/buttons/08_deck_filter_meeting
+- takeScreenshot: btn_08_deck_filter_meeting
 
 - tapOn: "All tapes"
 - tapOn: "Search transcripts"
@@ -93,7 +93,7 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: ".*ECON 101.*"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/09_deck_search_hits
+- takeScreenshot: btn_09_deck_search_hits
 
 - tapOn: "Clear search"
 - tapOn: "Close transcript search"
@@ -101,5 +101,5 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "New Tape Recording"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/10_deck_fab_sheet
+- takeScreenshot: btn_10_deck_fab_sheet
 - back

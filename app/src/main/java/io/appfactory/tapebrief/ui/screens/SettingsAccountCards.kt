@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.tapebrief.R
@@ -113,7 +114,10 @@ private fun FossLocalBackupAccountCard(onExportLocalBackup: () -> Unit) {
             ) {
                 Icon(Icons.Rounded.Download, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_btn_export_local_backup))
+                Text(
+                    text = stringResource(R.string.settings_btn_export_local_backup),
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

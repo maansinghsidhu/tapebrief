@@ -16,7 +16,7 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "Local Semantic Voice Vault \\(Pro\\)"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/21_vault_free_gate
+- takeScreenshot: btn_21_vault_free_gate
 
 - tapOn: "Enable Pro Preview \\(Free\\)"
 - extendedWaitUntil:
@@ -26,17 +26,17 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "Grounded Answer"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/22_vault_grounded_answer
+- takeScreenshot: btn_22_vault_grounded_answer
 
 - scrollUntilVisible:
-    element: "Audio Citations.*"
+    element: "\\[00:\\d{2}\\]"
     direction: DOWN
     timeout: 10000
-- tapOn: ".*ECON 101.*"
+- tapOn: "\\[00:\\d{2}\\]"
 - extendedWaitUntil:
     visible: "Transcript.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/23_vault_citation_jump
+- takeScreenshot: btn_23_vault_citation_jump
 
 - tapOn: "Back to Deck"
 
@@ -46,7 +46,7 @@ appId: io.appfactory.tapebrief
     visible: "Studio Settings"
     timeout: 5000
 - assertVisible: "Offline Studio & Local Backup"
-- takeScreenshot: maestro-artifacts/buttons/24_settings_top
+- takeScreenshot: btn_24_settings_top
 
 - tapOn: "Compare Tiers & Manage Plan"
 - extendedWaitUntil:
@@ -58,7 +58,7 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "FREE TIER"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/25_subscription_tiers
+- takeScreenshot: btn_25_subscription_tiers
 
 - scrollUntilVisible:
     element: "Restore Purchases"
@@ -76,7 +76,7 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: "Local-First Ownership"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/26_policy_terms_dialog
+- takeScreenshot: btn_26_policy_terms_dialog
 - tapOn: "Close"
 
 - scrollUntilVisible:
@@ -93,7 +93,7 @@ appId: io.appfactory.tapebrief
     direction: DOWN
     timeout: 15000
 - tapOn: "Studio Daylight"
-- takeScreenshot: maestro-artifacts/buttons/27_settings_light_theme
+- takeScreenshot: btn_27_settings_light_theme
 
 - tapOn: "Obsidian Dark"
 - scrollUntilVisible:
@@ -106,7 +106,7 @@ appId: io.appfactory.tapebrief
     timeout: 5000
 - assertVisible: "العربية"
 - assertVisible: "Deutsch"
-- takeScreenshot: maestro-artifacts/buttons/28_settings_language_dialog
+- takeScreenshot: btn_28_settings_language_dialog
 - tapOn: "Cancel"
 
 - scrollUntilVisible:
@@ -121,7 +121,7 @@ appId: io.appfactory.tapebrief
 - extendedWaitUntil:
     visible: ".*Export cache.*|.*Cleared.*"
     timeout: 5000
-- takeScreenshot: maestro-artifacts/buttons/29_settings_cache_cleared
+- takeScreenshot: btn_29_settings_cache_cleared
 
 - scrollUntilVisible:
     element: "Open-Source Licenses"
@@ -143,4 +143,4 @@ appId: io.appfactory.tapebrief
     direction: DOWN
     timeout: 10000
 - assertVisible: "Pro Studio Preview"
-- takeScreenshot: maestro-artifacts/buttons/30_settings_developer_preview
+- takeScreenshot: btn_30_settings_developer_preview
