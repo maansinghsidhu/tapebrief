@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.BuildConfig
 import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.Citation
 import io.appfactory.tapebrief.platform.AppTier
@@ -175,12 +176,14 @@ private fun ProVaultPreviewGate(onEnableProPreview: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(14.dp))
-        Button(
-            onClick = onEnableProPreview,
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-        ) {
-            Text(stringResource(R.string.action_enable_pro_preview))
+        if (BuildConfig.DEBUG) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Button(
+                onClick = onEnableProPreview,
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+            ) {
+                Text(stringResource(R.string.action_enable_pro_preview))
+            }
         }
     }
 }

@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.BuildConfig
 import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.platform.AppTier
 import io.appfactory.tapebrief.platform.DistributionInfo
@@ -379,22 +380,24 @@ private fun SubscriptionActionCluster(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Button(
-            onClick = onPrimaryAction,
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp),
-        ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text =
-                stringResource(
-                    when {
-                        isPro -> R.string.sub_btn_switch_free
-                        isBillingLive -> R.string.sub_btn_upgrade_pro
-                        else -> R.string.sub_btn_try_preview
-                    },
-                ),
-            )
+        if (BuildConfig.DEBUG || (isBillingLive && !isPro)) {
+            Button(
+                onClick = onPrimaryAction,
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp),
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text =
+                    stringResource(
+                        when {
+                            isPro -> R.string.sub_btn_switch_free
+                            isBillingLive -> R.string.sub_btn_upgrade_pro
+                            else -> R.string.sub_btn_try_preview
+                        },
+                    ),
+                )
+            }
         }
         OutlinedButton(
             onClick = onRestorePurchases,

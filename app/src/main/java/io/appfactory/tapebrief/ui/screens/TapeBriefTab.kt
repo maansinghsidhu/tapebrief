@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.tapebrief.BuildConfig
 import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.domain.model.ActionItem
 import io.appfactory.tapebrief.domain.model.Flashcard
@@ -125,9 +126,14 @@ private fun ProBriefPreviewGate(onEnableProPreview: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(14.dp))
-            Button(onClick = onEnableProPreview, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
-                Text(stringResource(R.string.action_enable_pro_preview))
+            if (BuildConfig.DEBUG) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Button(
+                    onClick = onEnableProPreview,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                ) {
+                    Text(stringResource(R.string.action_enable_pro_preview))
+                }
             }
         }
     }
