@@ -288,6 +288,7 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
 @Composable
 private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit, onSeekTo: (Long) -> Unit) {
     val clipboard = LocalClipboardManager.current
+    var copiedCount by remember(brief.flashcards) { mutableStateOf<Int?>(null) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -302,6 +303,7 @@ private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit,
                 onClick = {
                     val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
                     clipboard.setText(AnnotatedString(tsv))
+                    copiedCount = brief.flashcards.size
                     onCopyAnkiTsv(brief.flashcards.size)
                 },
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp),
@@ -310,6 +312,14 @@ private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit,
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.brief_btn_copy_anki))
             }
+        }
+        copiedCount?.let { count ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.msg_anki_copied, count),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
