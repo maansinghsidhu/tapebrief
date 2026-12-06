@@ -99,7 +99,7 @@ appId: io.appfactory.tapebrief
     notVisible: "Brief generated.*"
     timeout: 6000
 - scrollUntilVisible:
-    element: "Copy Anki TSV"
+    element: "Opportunity Cost"
     direction: DOWN
     timeout: 15000
 - waitForAnimationToEnd:

@@ -285,17 +285,19 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit, onSeekTo: (Long) -> Unit) {
     val clipboard = LocalClipboardManager.current
     Column(modifier = Modifier.fillMaxWidth()) {
-        FlowRow(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            BriefSectionHeading(stringResource(R.string.brief_section_flashcards))
+            BriefSectionHeading(
+                text = stringResource(R.string.brief_section_flashcards),
+                modifier = Modifier.weight(1f),
+            )
             OutlinedButton(
                 onClick = {
                     val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
@@ -319,9 +321,10 @@ private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit,
 }
 
 @Composable
-private fun BriefSectionHeading(text: String) {
+private fun BriefSectionHeading(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
+        modifier = modifier,
         style =
         MaterialTheme.typography.headlineSmall.copy(
             fontFamily = InstrumentSerifFamily,
