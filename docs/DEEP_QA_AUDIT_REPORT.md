@@ -26,6 +26,9 @@
 4. **Arabic RTL BiDi Numeral Inversion & Untranslated / Untreated Locale Edge Cases (`values-ar`, `values-de`, `values-it`, `values-in`, `values-ko`)**
    - **Defect**: In Arabic RTL layout (`values-ar/strings.xml`), `< 3` inside `ram_tier_low` triggered BiDi symbol flipping, and several tab/subscription strings in German/Italian/Indonesian/Korean needed native localization polish. Also full-width wrapped buttons could left-align multi-line labels, and dates didn't track `LocalConfiguration.current.locales[0]`.
    - **Fix** (`14811eb`, `a0c015c`): Replaced `< 3` in Arabic with `أقل من 3 غيغابايت RAM`, localized remaining strings across `de`/`it`/`in`/`ko`, applied `TextAlign.Center` on full-width CTA buttons (`DeckScreen.kt`, `SettingsAccountCards.kt`), and localized `DateTimeFormatter`s in `DeckScreen.kt`, `TapeBriefTab.kt`, and `SettingsAccountCards.kt`.
+5. **Snackbar Message Race Cancellation Across Rapid Actions (`AppRoot.kt`)**
+   - **Defect**: `SnackbarMessageEffect` called `onClearAll()` only after `hostState.showSnackbar(msg)` suspended for its full display timeout. Triggering a second action while an earlier snackbar (e.g., `"Demo lecture, meeting & memo loaded."`) was still showing restarted `LaunchedEffect`, re-displayed the stale message, and dropped the new message (`"Bookmark dropped..."` / `"Copied ... Anki TSV..."`).
+   - **Fix**: Updated `SnackbarMessageEffect` in `AppRoot.kt` to consume and clear pending messages immediately via `onClearAll()`, dismiss any active stale snackbar, and show the latest message in a composition-scoped coroutine so rapid actions reliably display feedback. Also tightened `02_tape_detail_and_brief.yaml` to assert `"Copied.*Anki TSV.*"`.
 
 ### CI, Emulator & Maestro Test Harness Fixes
 5. **Dual-Flavor & Play `applicationId` Verification (`ci.yml`, `run_maestro.sh`)**

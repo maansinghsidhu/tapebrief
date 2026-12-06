@@ -101,7 +101,7 @@ appId: io.appfactory.tapebrief
     timeout: 15000
 - tapOn: "Copy Anki TSV"
 - extendedWaitUntil:
-    visible: ".*Anki TSV.*"
+    visible: "Copied.*Anki TSV.*"
     timeout: 5000
 - takeScreenshot: btn_19_brief_anki_copied
 

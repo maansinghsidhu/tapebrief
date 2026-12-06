@@ -40,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -74,6 +75,7 @@ import io.appfactory.tapebrief.ui.viewmodels.TapeDetailUiState
 import io.appfactory.tapebrief.ui.viewmodels.TapeDetailViewModel
 import io.appfactory.tapebrief.ui.viewmodels.VaultUiState
 import io.appfactory.tapebrief.ui.viewmodels.VoiceVaultViewModel
+import kotlinx.coroutines.launch
 
 enum class StudioDestination(val label: String) {
     DECK("Deck"),
@@ -768,11 +770,13 @@ private fun SnackbarMessageEffect(
     hostState: SnackbarHostState,
     onClearAll: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     LaunchedEffect(deckMsg, detailMsg, settingsMsg) {
-        val msg = deckMsg ?: detailMsg ?: settingsMsg
-        if (msg != null) {
+        val msg = deckMsg ?: detailMsg ?: settingsMsg ?: return@LaunchedEffect
+        onClearAll()
+        scope.launch {
+            hostState.currentSnackbarData?.dismiss()
             hostState.showSnackbar(msg)
-            onClearAll()
         }
     }
 }
