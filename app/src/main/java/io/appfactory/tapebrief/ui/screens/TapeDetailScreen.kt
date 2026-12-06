@@ -633,11 +633,7 @@ private fun TranscriptTabContent(
 }
 
 @Composable
-private fun TranscriptFilterField(
-    tapeId: Long,
-    filter: String,
-    onFilterChange: (String) -> Unit,
-) {
+private fun TranscriptFilterField(tapeId: Long, filter: String, onFilterChange: (String) -> Unit) {
     var localFilter by rememberSaveable(tapeId) { mutableStateOf(filter) }
     LaunchedEffect(filter) {
         if (filter.isEmpty() && localFilter.isNotEmpty()) {
