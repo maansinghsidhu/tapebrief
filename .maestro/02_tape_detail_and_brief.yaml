@@ -95,8 +95,11 @@ appId: io.appfactory.tapebrief
     timeout: 15000
 - takeScreenshot: btn_18_brief_generated
 
+- extendedWaitUntil:
+    notVisible: "Brief generated.*"
+    timeout: 6000
 - scrollUntilVisible:
-    element: "Price Elasticity of Demand"
+    element: "Copy Anki TSV"
     direction: DOWN
     timeout: 15000
 - waitForAnimationToEnd:
