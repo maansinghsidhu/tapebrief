@@ -609,19 +609,10 @@ private fun TranscriptTabContent(
         }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = filter,
-            onValueChange = onFilterChange,
-            placeholder = { Text(stringResource(R.string.detail_filter_placeholder)) },
-            singleLine = true,
-            trailingIcon = {
-                if (filter.isNotEmpty()) {
-                    IconButton(onClick = { onFilterChange("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_search))
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        TranscriptFilterField(
+            tapeId = tape.id,
+            filter = filter,
+            onFilterChange = onFilterChange,
         )
         LazyColumn(
             state = listState,
@@ -639,6 +630,42 @@ private fun TranscriptTabContent(
             }
         }
     }
+}
+
+@Composable
+private fun TranscriptFilterField(
+    tapeId: Long,
+    filter: String,
+    onFilterChange: (String) -> Unit,
+) {
+    var localFilter by rememberSaveable(tapeId) { mutableStateOf(filter) }
+    LaunchedEffect(filter) {
+        if (filter.isEmpty() && localFilter.isNotEmpty()) {
+            localFilter = ""
+        }
+    }
+    OutlinedTextField(
+        value = localFilter,
+        onValueChange = { updated ->
+            localFilter = updated
+            onFilterChange(updated)
+        },
+        placeholder = { Text(stringResource(R.string.detail_filter_placeholder)) },
+        singleLine = true,
+        trailingIcon = {
+            if (localFilter.isNotEmpty()) {
+                IconButton(
+                    onClick = {
+                        localFilter = ""
+                        onFilterChange("")
+                    },
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_search))
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

@@ -96,7 +96,7 @@ appId: io.appfactory.tapebrief
 - takeScreenshot: btn_18_brief_generated
 
 - scrollUntilVisible:
-    element: "Copy Anki TSV"
+    element: "Opportunity Cost"
     direction: DOWN
     timeout: 15000
 - tapOn: "Copy Anki TSV"

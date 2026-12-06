@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -253,16 +254,30 @@ private fun RecoveryNoticeBanner(count: Int, onOpen: () -> Unit, onDismiss: () -
 
 @Composable
 private fun DeckSearchBar(query: String, onQueryChange: (String) -> Unit) {
+    var localQuery by rememberSaveable { mutableStateOf(query) }
+    LaunchedEffect(query) {
+        if (query.isEmpty() && localQuery.isNotEmpty()) {
+            localQuery = ""
+        }
+    }
     OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        value = localQuery,
+        onValueChange = { updated ->
+            localQuery = updated
+            onQueryChange(updated)
+        },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         placeholder = { Text(stringResource(R.string.deck_search_placeholder)) },
         singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
+            if (localQuery.isNotEmpty()) {
+                IconButton(
+                    onClick = {
+                        localQuery = ""
+                        onQueryChange("")
+                    },
+                ) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear_search))
                 }
             }
