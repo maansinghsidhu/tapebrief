@@ -4,9 +4,9 @@
 - **Application IDs**: `io.appfactory.tapebrief` (`foss` flavor) / `com.tapebrief` (`play` flavor)
 - **Repository**: [maansinghsidhu/tapebrief](https://github.com/maansinghsidhu/tapebrief)
 - **Audit Branch / PR**: `feat/deep-qa-button-i18n-audit` (PR `#3`)
-- **Verified Green GitHub Actions Run**: [#47581109629](https://github.com/maansinghsidhu/tapebrief/actions/runs/47581109629) — **100% GREEN** (commit `2d8180f`)
-  - **Stage 1 — Compile, Lint & Unit Tests**: `success` (`23:12:03Z` -> `23:15:46Z`) — `spotlessCheck`, `detekt`, `lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`
-  - **Stage 2 — Dual-Flavor R8 Release & KVM Maestro E2E**: `success` (`23:15:48Z` -> `23:33:31Z`) — dual-flavor R8 release APKs (`foss` + `play`), FOSS binary purity check, real API 33 KVM Android emulator running 3/3 Maestro E2E flows + 13-locale sweep (`0` failures in `382.226s`)
+- **Verified Green GitHub Actions Run**: [#47615034326](https://github.com/maansinghsidhu/tapebrief/actions/runs/47615034326) — **100% GREEN** (commit `116ad18`)
+  - **Stage 1 — Compile, Lint & Unit Tests**: `success` (`05:51:07Z` -> `05:54:18Z`) — `spotlessCheck`, `detekt`, `lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`
+  - **Stage 2 — Dual-Flavor R8 Release & KVM Maestro E2E**: `success` (`05:54:20Z` -> `06:11:14Z`) — dual-flavor R8 release APKs (`foss` + `play`), FOSS binary purity check, real API 33 KVM Android emulator running 3/3 Maestro E2E flows + 13-locale sweep (`0` failures in `343.713s`)
 - **i18n Validator (`scripts/validate_i18n.py tapebrief`)**: `[PASS] tapebrief: all i18n checks passed`
 
 ---
@@ -34,7 +34,7 @@
    - **Fix**: Backed both `DeckSearchBar` (`DeckScreen.kt`) and `TranscriptFilterField` (`TapeDetailScreen.kt`) with synchronous Compose `rememberSaveable` local text state synchronized via `onValueChange` and cleared cleanly on external reset.
 
 ### CI, Emulator & Maestro Test Harness Fixes
-5. **Dual-Flavor & Play `applicationId` Verification (`ci.yml`, `run_maestro.sh`)**
+7. **Dual-Flavor & Play `applicationId` Verification (`ci.yml`, `run_maestro.sh`)**
    - Updated CI & Maestro harness so `fossDebug` (`io.appfactory.tapebrief`) installs cleanly, added FOSS binary purity check on `app-foss-release-unsigned.apk`, cached `~/.m2/repository` with GCS Maven Central mirror (`5d6f6ea`) to avoid Maven Central HTTP 429 during Robolectric test runs, and excluded `build/intermediates` when collecting screenshots (`2e8d985`).
    - Added emulator app warm-up and increased initial launch timeout to 30s (`17937ce`) to prevent slow KVM cold-boot launch flakiness.
 
@@ -42,10 +42,10 @@
 
 ## 2. Full Button Audit Summary (`docs/BUTTON_AUDIT_MATRIX.md` + Real Maestro E2E)
 
-All **83 interactive controls & native superpowers** inventoried in [BUTTON_AUDIT_MATRIX.md](file:///d:/App%20Factory/apps/tapebrief/docs/BUTTON_AUDIT_MATRIX.md) were audited in source code, unit/Robolectric tests, and executed end-to-end across **3 Maestro flows** on the real API 33 KVM emulator (`maestro-report.xml`: **3/3 passed, 0 failures, 382.226s**):
-- `01_deck_recorder_and_bench` (`94.404s`)
-- `02_tape_detail_and_brief` (`188.233s`)
-- `03_voice_vault_and_settings` (`99.538s`)
+All **83 interactive controls & native superpowers** inventoried in [BUTTON_AUDIT_MATRIX.md](file:///d:/App%20Factory/apps/tapebrief/docs/BUTTON_AUDIT_MATRIX.md) were audited in source code, unit/Robolectric tests, and executed end-to-end across **3 Maestro flows** on the real API 33 KVM emulator (`maestro-report.xml`: **3/3 passed, 0 failures, 343.713s**):
+- `01_deck_recorder_and_bench` (`84.74s`)
+- `02_tape_detail_and_brief` (`167.877s`)
+- `03_voice_vault_and_settings` (`91.041s`)
 
 Contact sheet inspected: `maestro-artifacts/buttons_contact_sheet.png` + all **30 individual full-resolution PNGs**:
 
@@ -69,7 +69,7 @@ Contact sheet inspected: `maestro-artifacts/buttons_contact_sheet.png` + all **3
 | 16 | `buttons/16_detail_export_menu.png` | Tap top-bar Export/Share icon | PASS — Dropdown displays `Markdown (.md)`, `Subtitles (.srt)`, `Plain text (.txt)`, `Audio (WAV) (.wav)` |
 | 17 | `buttons/17_brief_free_gate.png` | Switch to `Brief · Pro` tab while on `FREE` tier | PASS — Pro feature gate card & `Enable Pro Preview (Free)` CTA rendered |
 | 18 | `buttons/18_brief_generated.png` | Enable Pro Preview -> generate on-device brief | PASS — `Regenerate`, `Executive summary`, timestamp chips & confirmation snackbar visible |
-| 19 | `buttons/19_brief_anki_copied.png` | Scroll to Key Definitions & tap `Copy Anki TSV` | PASS — Chapters, definitions (`Opportunity Cost`, `Price Elasticity of Demand`) & button clean |
+| 19 | `buttons/19_brief_anki_copied.png` | Scroll to Key Definitions & tap `Copy Anki TSV` | PASS — Bordered `Copy Anki TSV` button + `"Copied 4 flashcards (Anki TSV) to clipboard."` inline confirmation + definitions clean |
 | 20 | `buttons/20_deck_after_delete.png` | Delete `ECON 101` via top-bar trash dialog confirmation | PASS — Tape removed cleanly; Deck displays remaining tapes + `PRO PREVIEW` badge |
 | 21 | `buttons/21_vault_free_gate.png` | Switch to `Vault` tab while on `FREE` tier | PASS — Vault gate card shows `3 tape(s) · 56 local semantic passage(s)` & unlock CTA |
 | 22 | `buttons/22_vault_grounded_answer.png` | Unlock Pro Preview -> tap suggested question chip | PASS — `Grounded Answer` card cites `ECON 101`, `Private Memo`, `Product Sync` |
