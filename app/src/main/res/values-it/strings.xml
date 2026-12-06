@@ -113,8 +113,8 @@
     <!-- Tape detail & waveform -->
     <string name="detail_empty_placeholder">Seleziona un nastro dal Deck per esaminare forma d\'onda, trascrizione e brief IA.</string>
     <string name="detail_tab_transcript">Trascrizione (%1$d)</string>
-    <string name="detail_tab_brief">Brief</string>
-    <string name="detail_tab_brief_pro">Brief · Pro</string>
+    <string name="detail_tab_brief">Riepilogo</string>
+    <string name="detail_tab_brief_pro">Riepilogo · Pro</string>
     <string name="detail_delete_title">Eliminare il nastro?</string>
     <string name="detail_delete_body">Rimuove audio, trascrizione, segnalibri e brief da questo dispositivo.</string>
     <string name="cd_back_to_deck">Torna al Deck</string>
@@ -356,7 +356,7 @@
     <string name="sub_status_free">Registrazione e trascrizione di base illimitate</string>
     <string name="sub_badge_pro_active">PRO ATTIVO</string>
     <string name="sub_badge_free_tier">PIANO GRATIS</string>
-    <string name="sub_compare_title">Free vs. Pro Studio</string>
+    <string name="sub_compare_title">Gratuito vs. Pro Studio</string>
     <string name="sub_feat_1">Registrazione sicura ogni 5s e forme d\'onda</string>
     <string name="sub_feat_2">Modelli vocali offline Vosk e Whisper</string>
     <string name="sub_feat_3">Ricerca FTS nelle trascrizioni ed export MD/SRT/WAV</string>
@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Trascrivi questo nastro prima di generare un brief.</string>
     <string name="msg_export_failed">Esportazione non riuscita.</string>
     <string name="msg_pro_preview_enabled">Anteprima Pro attivata.</string>
+    <string name="msg_anki_copied">%1$d flashcard (Anki TSV) copiate negli appunti.</string>
+    <string name="msg_recorder_start_failed">Impossibile avviare il servizio di registrazione.</string>
+    <string name="msg_recorder_command_failed">Impossibile inviare il comando di registrazione.</string>
+    <string name="msg_mic_permission_required">È necessario il permesso del microfono per registrare.</string>
+    <string name="bench_tape_title_format">Banco · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

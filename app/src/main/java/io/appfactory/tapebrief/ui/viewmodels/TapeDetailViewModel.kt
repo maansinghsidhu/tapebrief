@@ -52,6 +52,7 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
     private val activeTapeId = MutableStateFlow<Long?>(null)
     private val inTapeFilter = MutableStateFlow("")
     private val fullLevels = MutableStateFlow<List<Float>>(emptyList())
+    private val hasInstalledModel = MutableStateFlow(false)
     private val isBriefBusy = MutableStateFlow(false)
     private val message = MutableStateFlow<String?>(null)
 
@@ -89,8 +90,7 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
         }
 
     val uiState: StateFlow<TapeDetailUiState> =
-        combine(detailCoreFlow, detailControlsFlow) { core, ctrl ->
-            val installed = withContext(Dispatchers.IO) { container.modelStore.installed().isNotEmpty() }
+        combine(detailCoreFlow, detailControlsFlow, hasInstalledModel) { core, ctrl, installed ->
             TapeDetailUiState(
                 tape = core.tape,
                 segments = core.segments,
@@ -113,6 +113,8 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
             inTapeFilter.value = ""
         }
         viewModelScope.launch {
+            val installed = withContext(Dispatchers.IO) { container.modelStore.installed().isNotEmpty() }
+            hasInstalledModel.value = installed
             val loaded = withContext(Dispatchers.IO) { container.tapeRepository.tape(tapeId) } ?: return@launch
             val levels = withContext(Dispatchers.IO) { container.tapeRepository.levelsFor(loaded) }
             val prefs = container.preferencesRepository.preferences.first()
@@ -253,6 +255,10 @@ class TapeDetailViewModel(private val container: AppContainer) : ViewModel() {
             container.entitlementRepository.setPreviewTier(AppTier.PRO)
             message.value = AppLocaleManager.getString(container.appContext, R.string.msg_pro_preview_enabled)
         }
+    }
+
+    fun notifyAnkiCopied(count: Int) {
+        message.value = AppLocaleManager.getString(container.appContext, R.string.msg_anki_copied, count)
     }
 
     fun consumeMessage() {

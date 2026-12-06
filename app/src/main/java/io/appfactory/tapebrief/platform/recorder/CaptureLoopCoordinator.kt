@@ -3,12 +3,14 @@ package io.appfactory.tapebrief.platform.recorder
 import android.content.Context
 import android.os.PowerManager
 import io.appfactory.tapebrief.AppContainer
+import io.appfactory.tapebrief.R
 import io.appfactory.tapebrief.data.files.LevelTrack
 import io.appfactory.tapebrief.domain.audio.ChunkedPcmWriter
 import io.appfactory.tapebrief.domain.audio.WaveformMath
 import io.appfactory.tapebrief.domain.demo.DemoScripts
 import io.appfactory.tapebrief.domain.model.Bookmark
 import io.appfactory.tapebrief.domain.model.TapeKind
+import io.appfactory.tapebrief.platform.AppLocaleManager
 import io.appfactory.tapebrief.platform.stt.DemoBenchEngine
 import io.appfactory.tapebrief.platform.widget.BriefBoardWidgetUpdater
 import kotlinx.coroutines.CancellationException
@@ -240,7 +242,9 @@ class BenchCaptureRunner(
         val tapeId = activeTapeId ?: return
         val pos = currentElapsedMs
         val index = container.recordingSession.state.value.bookmarks.size + 1
-        val label = customLabel?.trim()?.takeIf { it.isNotEmpty() } ?: "Bookmark $index"
+        val label =
+            customLabel?.trim()?.takeIf { it.isNotEmpty() }
+                ?: AppLocaleManager.getString(context, R.string.msg_bookmark_default, index)
         scope.launch(Dispatchers.IO) {
             runCatching {
                 val id = container.recordingStore.addBookmark(tapeId, pos, label)
@@ -258,7 +262,9 @@ class BenchCaptureRunner(
     private fun resolveTitle(rawTitle: String, kind: TapeKind): String {
         val custom = rawTitle.trim()
         if (custom.isNotBlank()) return custom
-        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US))
-        return "Bench · ${kind.label} ($stamp)"
+        val localizedKind = AppLocaleManager.getString(context, kind.labelRes)
+        val locale = AppLocaleManager.wrapContext(context).resources.configuration.locales[0] ?: Locale.getDefault()
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM d, HH:mm", locale))
+        return AppLocaleManager.getString(context, R.string.bench_tape_title_format, localizedKind, stamp)
     }
 }

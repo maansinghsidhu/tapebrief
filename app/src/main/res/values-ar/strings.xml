@@ -54,7 +54,7 @@
     <string name="engine_family_vosk">Vosk · Kaldi</string>
     <string name="engine_family_whisper">Whisper · whisper.cpp</string>
     <string name="engine_family_demo">منصة التجربة</string>
-    <string name="ram_tier_low">خفيف (&lt; 3 غيغابايت RAM)</string>
+    <string name="ram_tier_low">خفيف (أقل من 3 غيغابايت RAM)</string>
     <string name="ram_tier_mid">متوازن (3–6 غيغابايت RAM)</string>
     <string name="ram_tier_high">استوديو (6 غيغابايت+ RAM)</string>
     <string name="model_vosk_en_small_name">Vosk الإنجليزية الصغير</string>
@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">فرّغ هذا الشريط نصياً قبل إنشاء ملخص.</string>
     <string name="msg_export_failed">فشل التصدير.</string>
     <string name="msg_pro_preview_enabled">تم تفعيل معاينة Pro.</string>
+    <string name="msg_anki_copied">تم نسخ %1$d بطاقة تعليمية (Anki TSV) إلى الحافظة.</string>
+    <string name="msg_recorder_start_failed">تعذّر بدء خدمة التسجيل.</string>
+    <string name="msg_recorder_command_failed">تعذّر إرسال أمر التسجيل.</string>
+    <string name="msg_mic_permission_required">يلزم إذن الميكروفون للتسجيل.</string>
+    <string name="bench_tape_title_format">منصة اختبار · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

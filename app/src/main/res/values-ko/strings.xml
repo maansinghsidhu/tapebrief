@@ -356,7 +356,7 @@
     <string name="sub_status_free">무제한 기본 녹음 및 전사</string>
     <string name="sub_badge_pro_active">PRO 활성</string>
     <string name="sub_badge_free_tier">무료 등급</string>
-    <string name="sub_compare_title">Free vs. Pro Studio</string>
+    <string name="sub_compare_title">무료 vs. Pro Studio</string>
     <string name="sub_feat_1">충돌 안전 5초 녹음 및 파형</string>
     <string name="sub_feat_2">오프라인 Vosk 및 Whisper 음성 모델</string>
     <string name="sub_feat_3">전사 FTS 검색 및 MD/SRT/WAV 내보내기</string>
@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">브리핑을 생성하기 전에 먼저 이 테이프를 전사하세요.</string>
     <string name="msg_export_failed">내보내기에 실패했습니다.</string>
     <string name="msg_pro_preview_enabled">Pro 미리보기가 활성화되었습니다.</string>
+    <string name="msg_anki_copied">플래시카드 %1$d개(Anki TSV)를 클립보드에 복사했습니다.</string>
+    <string name="msg_recorder_start_failed">녹음 서비스를 시작할 수 없습니다.</string>
+    <string name="msg_recorder_command_failed">녹음 명령을 보낼 수 없습니다.</string>
+    <string name="msg_mic_permission_required">녹음하려면 마이크 권한이 필요합니다.</string>
+    <string name="bench_tape_title_format">벤치 · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Özet oluşturmadan önce bu kaseti yazıya dökün.</string>
     <string name="msg_export_failed">Dışa aktarma başarısız oldu.</string>
     <string name="msg_pro_preview_enabled">Pro Önizleme etkinleştirildi.</string>
+    <string name="msg_anki_copied">%1$d bilgi kartı (Anki TSV) panoya kopyalandı.</string>
+    <string name="msg_recorder_start_failed">Kayıt hizmeti başlatılamadı.</string>
+    <string name="msg_recorder_command_failed">Kayıt komutu gönderilemedi.</string>
+    <string name="msg_mic_permission_required">Kayıt için mikrofon izni gereklidir.</string>
+    <string name="bench_tape_title_format">Tezgah · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

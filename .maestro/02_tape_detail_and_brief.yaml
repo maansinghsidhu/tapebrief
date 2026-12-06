@@ -1,0 +1,128 @@
+appId: io.appfactory.tapebrief
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Load demo lecture & meeting"
+    timeout: 30000
+- tapOn: "Load demo lecture & meeting"
+- extendedWaitUntil:
+    visible: ".*ECON 101.*"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: ".*Opportunity cost.*"
+    timeout: 10000
+- takeScreenshot: btn_11_detail_transcript_tab
+
+# 1. Bookmarks at 00:00 (so Exam Formula chip is immediately visible in rail)
+- tapOn: "\\+ Label bookmark"
+- extendedWaitUntil:
+    visible: "Bookmark at.*"
+    timeout: 5000
+- tapOn: "Bookmark note"
+- inputText: "Exam Formula"
+- hideKeyboard
+- tapOn: "Drop Bookmark"
+- extendedWaitUntil:
+    visible: ".*Exam Formula.*"
+    timeout: 5000
+- tapOn: "Add bookmark at playhead"
+- extendedWaitUntil:
+    visible: ".*Bookmark dropped.*"
+    timeout: 5000
+- takeScreenshot: btn_14_detail_bookmarks
+
+# 2. Audio transport controls: Play, Pause, Skip Silence, Speed, Rewind/Forward, Next Bookmark
+- tapOn: "Play audio"
+- extendedWaitUntil:
+    visible: "Pause playback"
+    timeout: 5000
+- takeScreenshot: btn_12_detail_playback_playing
+
+- tapOn: "Pause playback"
+- extendedWaitUntil:
+    visible: "Play audio"
+    timeout: 5000
+- tapOn: "Forward 10 seconds"
+- tapOn: "Rewind 10 seconds"
+- tapOn: "Skip silence.*"
+- tapOn: "1\\.0×"
+- extendedWaitUntil:
+    visible: "1\\.25×"
+    timeout: 5000
+- tapOn: "Jump to next bookmark"
+- takeScreenshot: btn_13_detail_transport_controls
+
+# 3. Transcript filtering
+- tapOn: "Filter transcript lines.*"
+- inputText: "monopoly"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*monopoly.*"
+    timeout: 5000
+- takeScreenshot: btn_15_detail_transcript_filtered
+- tapOn: "Clear search"
+
+# 3. Rename & Export menu
+- tapOn: "Rename tape"
+- extendedWaitUntil:
+    visible: "Rename Tape"
+    timeout: 5000
+- tapOn: "Save"
+- tapOn: "Export transcript or audio"
+- extendedWaitUntil:
+    visible: "Markdown \\(\\.md\\)"
+    timeout: 5000
+- assertVisible: "Subtitles \\(\\.srt\\)"
+- assertVisible: "Plain text \\(\\.txt\\)"
+- takeScreenshot: btn_16_detail_export_menu
+- back
+
+# 4. Brief Tab: Free Gate -> Pro Preview -> Generate Brief -> Action Items & Anki TSV
+- tapOn: "Brief.*"
+- extendedWaitUntil:
+    visible: "Enable Pro Preview \\(Free\\)"
+    timeout: 5000
+- takeScreenshot: btn_17_brief_free_gate
+
+- tapOn: "Enable Pro Preview \\(Free\\)"
+- extendedWaitUntil:
+    visible: "Generate Brief"
+    timeout: 5000
+- tapOn: "Generate Brief"
+- extendedWaitUntil:
+    visible: "Executive summary"
+    timeout: 15000
+- takeScreenshot: btn_18_brief_generated
+
+- extendedWaitUntil:
+    notVisible: "Brief generated.*"
+    timeout: 6000
+- scrollUntilVisible:
+    element: "Opportunity Cost"
+    direction: DOWN
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Copy Anki TSV"
+- extendedWaitUntil:
+    visible: "Copied.*Anki TSV.*"
+    timeout: 5000
+- takeScreenshot: btn_19_brief_anki_copied
+
+# 5. Delete tape confirmation dialog -> Cancel -> Delete
+- tapOn: "Delete tape"
+- extendedWaitUntil:
+    visible: "Delete tape\\?"
+    timeout: 5000
+- tapOn: "Cancel"
+- tapOn: "Delete tape"
+- extendedWaitUntil:
+    visible: "Delete tape\\?"
+    timeout: 5000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: ".*Product Sync.*"
+    timeout: 10000
+- assertNotVisible: ".*ECON 101.*"
+- takeScreenshot: btn_20_deck_after_delete

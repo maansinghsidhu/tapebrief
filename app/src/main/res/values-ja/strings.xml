@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">ブリーフを生成する前にこのテープを文字起こししてください。</string>
     <string name="msg_export_failed">エクスポートに失敗しました。</string>
     <string name="msg_pro_preview_enabled">Proプレビューを有効にしました。</string>
+    <string name="msg_anki_copied">%1$d枚のフラッシュカード（Anki TSV）をクリップボードにコピーしました。</string>
+    <string name="msg_recorder_start_failed">録音サービスを開始できませんでした。</string>
+    <string name="msg_recorder_command_failed">録音コマンドを送信できませんでした。</string>
+    <string name="msg_mic_permission_required">録音にはマイクの権限が必要です。</string>
+    <string name="bench_tape_title_format">ベンチ · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>

@@ -428,4 +428,10 @@
     <string name="msg_brief_needs_transcript">Transcreva esta fita antes de gerar um resumo.</string>
     <string name="msg_export_failed">Falha na exportação.</string>
     <string name="msg_pro_preview_enabled">Prévia Pro ativada.</string>
+    <string name="msg_anki_copied">%1$d cartões (Anki TSV) copiados para a área de transferência.</string>
+    <string name="msg_recorder_start_failed">Não foi possível iniciar o serviço de gravação.</string>
+    <string name="msg_recorder_command_failed">Não foi possível enviar o comando de gravação.</string>
+    <string name="msg_mic_permission_required">A permissão de microfone é necessária para gravar.</string>
+    <string name="bench_tape_title_format">Bancada · %1$s (%2$s)</string>
+    <string name="recorded_tape_title_format">%1$s · %2$s</string>
 </resources>
