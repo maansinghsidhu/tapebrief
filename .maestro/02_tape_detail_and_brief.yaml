@@ -96,9 +96,11 @@ appId: io.appfactory.tapebrief
 - takeScreenshot: btn_18_brief_generated
 
 - scrollUntilVisible:
-    element: "Opportunity Cost"
+    element: "Price Elasticity of Demand"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn: "Copy Anki TSV"
 - extendedWaitUntil:
     visible: "Copied.*Anki TSV.*"

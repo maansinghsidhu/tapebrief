@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -194,17 +193,22 @@ private fun BriefHeaderControls(
 
 @Composable
 private fun ExecutiveSummarySection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
-    BriefSectionHeading(stringResource(R.string.brief_section_summary))
-    Spacer(modifier = Modifier.height(6.dp))
-    ProBrassCard {
-        brief.executiveSummary.forEachIndexed { idx, point ->
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                TimecodeChip(positionMs = point.sourceMs, onClick = { onSeekTo(point.sourceMs) })
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(point.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            }
-            if (idx < brief.executiveSummary.lastIndex) {
-                StudioHairlineDivider(modifier = Modifier.padding(vertical = 6.dp))
+    Column(modifier = Modifier.fillMaxWidth()) {
+        BriefSectionHeading(stringResource(R.string.brief_section_summary))
+        Spacer(modifier = Modifier.height(6.dp))
+        ProBrassCard {
+            brief.executiveSummary.forEachIndexed { idx, point ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    TimecodeChip(positionMs = point.sourceMs, onClick = { onSeekTo(point.sourceMs) })
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(point.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                }
+                if (idx < brief.executiveSummary.lastIndex) {
+                    StudioHairlineDivider(modifier = Modifier.padding(vertical = 6.dp))
+                }
             }
         }
     }
@@ -218,24 +222,30 @@ private fun ActionItemsSection(
     onToggleActionItem: (Int) -> Unit,
     onSeekTo: (Long) -> Unit,
 ) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        BriefSectionHeading(stringResource(R.string.brief_section_actions))
-        OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
-            Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(stringResource(R.string.brief_btn_export_ics))
+    Column(modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            BriefSectionHeading(stringResource(R.string.brief_section_actions))
+            OutlinedButton(onClick = onExportIcs, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.brief_btn_export_ics))
+            }
         }
-    }
-    Spacer(modifier = Modifier.height(6.dp))
-    ProBrassCard {
-        brief.actionItems.forEachIndexed { index, item ->
-            ActionItemRow(item = item, onToggle = { onToggleActionItem(index) }, onSeek = { onSeekTo(item.sourceMs) })
-            if (index < brief.actionItems.lastIndex) {
-                StudioHairlineDivider(modifier = Modifier.padding(vertical = 4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+        ProBrassCard {
+            brief.actionItems.forEachIndexed { index, item ->
+                ActionItemRow(
+                    item = item,
+                    onToggle = { onToggleActionItem(index) },
+                    onSeek = { onSeekTo(item.sourceMs) },
+                )
+                if (index < brief.actionItems.lastIndex) {
+                    StudioHairlineDivider(modifier = Modifier.padding(vertical = 4.dp))
+                }
             }
         }
     }
@@ -243,29 +253,31 @@ private fun ActionItemsSection(
 
 @Composable
 private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
-    BriefSectionHeading(stringResource(R.string.brief_section_chapters))
-    Spacer(modifier = Modifier.height(6.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        brief.chapters.forEach { chapter ->
-            Surface(
-                modifier = Modifier.fillMaxWidth().clickable { onSeekTo(chapter.startMs) },
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TimecodeChip(positionMs = chapter.startMs, onClick = { onSeekTo(chapter.startMs) })
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(chapter.title, style = MaterialTheme.typography.titleMedium)
-                    }
-                    if (chapter.gist.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = chapter.gist,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        BriefSectionHeading(stringResource(R.string.brief_section_chapters))
+        Spacer(modifier = Modifier.height(6.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            brief.chapters.forEach { chapter ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onSeekTo(chapter.startMs) },
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TimecodeChip(positionMs = chapter.startMs, onClick = { onSeekTo(chapter.startMs) })
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(chapter.title, style = MaterialTheme.typography.titleMedium)
+                        }
+                        if (chapter.gist.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = chapter.gist,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -277,29 +289,31 @@ private fun ChaptersSection(brief: LectureBrief, onSeekTo: (Long) -> Unit) {
 @Composable
 private fun FlashcardsSection(brief: LectureBrief, onCopyAnkiTsv: (Int) -> Unit, onSeekTo: (Long) -> Unit) {
     val clipboard = LocalClipboardManager.current
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        BriefSectionHeading(stringResource(R.string.brief_section_flashcards))
-        TextButton(
-            onClick = {
-                val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
-                clipboard.setText(AnnotatedString(tsv))
-                onCopyAnkiTsv(brief.flashcards.size)
-            },
-            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+    Column(modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.brief_btn_copy_anki))
+            BriefSectionHeading(stringResource(R.string.brief_section_flashcards))
+            OutlinedButton(
+                onClick = {
+                    val tsv = brief.flashcards.joinToString("\n") { "${it.term}\t${it.definition}" }
+                    clipboard.setText(AnnotatedString(tsv))
+                    onCopyAnkiTsv(brief.flashcards.size)
+                },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            ) {
+                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.brief_btn_copy_anki))
+            }
         }
-    }
-    Spacer(modifier = Modifier.height(6.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        brief.flashcards.forEach { card ->
-            FlashcardItemCard(card = card, onSeek = { onSeekTo(card.sourceMs) })
+        Spacer(modifier = Modifier.height(6.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            brief.flashcards.forEach { card ->
+                FlashcardItemCard(card = card, onSeek = { onSeekTo(card.sourceMs) })
+            }
         }
     }
 }
